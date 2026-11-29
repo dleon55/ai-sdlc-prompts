@@ -6557,7 +6557,7 @@ LEGAL_OUTPUT_FILES = {
 }
 
 
-def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html):
+def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actualizado=True):
     """Envuelve el contenido de una página legal en el mismo shell visual
     que precios.html: detección de idioma síncrona en <head> (evita el
     parpadeo de idioma), tokens de color compartidos, botón de idioma y
@@ -6565,7 +6565,9 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html):
     url = LEGAL_ENTITY["sitio"] + "/%s.html" % slug
     # Solo las paginas que citan el precio llevan la meta: son exactamente
     # las que el smoke test compara contra PADDLE_PRICE_AMOUNT_USD.
-    precio_meta = _precio_meta_tag(precio_mensual_usd()) if slug in ("terminos", "reembolsos") else ""
+    # equipos.html tambien cita el precio por persona: lleva la meta para que
+    # una prueba la compare con la de precios.html.
+    precio_meta = _precio_meta_tag(precio_mensual_usd()) if slug in ("terminos", "reembolsos", "equipos") else ""
     # Si hay plan anual, terminos y reembolsos tambien lo citan (#236) y el
     # smoke test compara su meta igual que la de precios.html.
     if precio_meta:
@@ -6634,9 +6636,10 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html):
         '<main>\n'
         '  <h1><span class="fw-lang-es">' + h1_es + '</span>'
         '<span class="fw-lang-en">' + h1_en + '</span></h1>\n'
-        '  <p class="lg-updated">'
-        '<span class="fw-lang-es">Última actualización: ' + LEGAL_LAST_UPDATED_ES + '</span>'
-        '<span class="fw-lang-en">Last updated: ' + LEGAL_LAST_UPDATED_EN + '</span></p>\n'
+        + ('  <p class="lg-updated">'
+           '<span class="fw-lang-es">Última actualización: ' + LEGAL_LAST_UPDATED_ES + '</span>'
+           '<span class="fw-lang-en">Last updated: ' + LEGAL_LAST_UPDATED_EN + '</span></p>\n'
+           if actualizado else '')
         + body_html +
         '  <nav class="lg-nav">\n'
         '    <a href="/"><span class="fw-lang-es">← Biblioteca de prompts</span>'
@@ -6683,6 +6686,127 @@ def _lg_section(h_es, h_en, blocks):
                 out += '    <li>' + item + '</li>\n'
             out += '  </ul>\n'
     return out
+
+
+EQUIPOS_OUTPUT_FILE = Path(__file__).parent / "equipos.html"
+EQUIPOS_NUM_PROMPTS = 112
+
+
+def _usd_por_personas(mensual, personas):
+    """Total mensual de Pro para un equipo, sin decimales si es entero."""
+    total = float(mensual) * personas
+    return str(int(total)) if total.is_integer() else "%.2f" % total
+
+
+def build_equipos_page():
+    """Pagina «AI-SDLC para equipos» (oferta a consultoras de software).
+
+    Se manda a quien responde la campaña aisdlc-equipos-dic26. Usa el shell
+    de las paginas legales y toma el precio de la misma configuracion que
+    precios.html, para que nunca publique otro numero. No promete un plan
+    de equipo con un solo cobro porque no existe: Pro es por persona."""
+    mensual, anual = precio_mensual_usd(), precio_anual_usd()
+    n = str(EQUIPOS_NUM_PROMPTS)
+    anual_es = (' o <strong>' + anual + ' USD al año</strong>') if anual else ''
+    anual_en = (' or <strong>' + anual + ' USD per year</strong>') if anual else ''
+    mail = LEGAL_CONTACT_EMAIL
+    contacto = '<a href="mailto:' + mail + '?subject=AI-SDLC%20para%20equipos">' + mail + '</a>'
+    cuerpo = (
+        '  <p class="fw-lang-es">' + n + ' prompts en español con contrato de operación, para que '
+        'Copilot, Claude Code o Cursor trabajen igual en cada desarrollador y en cada etapa del ciclo de software.</p>\n'
+        '  <p class="fw-lang-en">' + n + ' prompts with an operating contract, so Copilot, Claude Code or Cursor '
+        'work the same way for every developer and at every stage of the software lifecycle.</p>\n'
+        + _lg_section('El problema', 'The problem', [
+            ('p', 'Cada desarrollador le pide distinto al agente. El resultado depende de quién escribió el prompt, '
+                  'y nadie puede revisar con qué reglas trabajó la IA: qué tocó, qué dejó de probar, cuándo debió detenerse.',
+                  'Every developer asks the agent differently. The result depends on who wrote the prompt, and nobody '
+                  'can review which rules the AI followed: what it touched, what it skipped testing, when it should have stopped.'),
+        ])
+        + _lg_section('Qué trae cada prompt: su contrato de operación', 'What every prompt includes: its operating contract', [
+            ('ul', [
+                '<strong>Entradas requeridas:</strong> lo que el agente necesita antes de empezar (issue, repositorio, módulo, estándar aplicable).',
+                '<strong>Herramientas permitidas:</strong> por ejemplo, «solo lectura de código y documentación, sin ejecución ni cambios».',
+                '<strong>Autonomía permitida:</strong> un nivel explícito, desde A0 «solo analizar» hasta ejecutar con aprobación.',
+                '<strong>Criterios de detención:</strong> cuándo debe parar y declarar el vacío en lugar de inventar.',
+                '<strong>Evidencia mínima:</strong> qué tiene que entregar para que un humano revise el resultado.',
+            ], [
+                '<strong>Required inputs:</strong> what the agent needs before starting (issue, repository, module, applicable standard).',
+                '<strong>Allowed tools:</strong> for example, “read code and docs only, no execution or changes”.',
+                '<strong>Allowed autonomy:</strong> an explicit level, from A0 “analyze only” up to executing with approval.',
+                '<strong>Stop criteria:</strong> when it must stop and state the gap instead of making things up.',
+                '<strong>Minimum evidence:</strong> what it must deliver so a human can review the result.',
+            ]),
+        ])
+        + _lg_section('Caso de uso típico: un cambio de punta a punta', 'Typical use case: one change, end to end', [
+            ('ul', [
+                '<strong>1. Análisis del issue:</strong> alcance, actores y criterios de aceptación, con autonomía A0.',
+                '<strong>2. Análisis técnico y diseño:</strong> módulos afectados, riesgos y plan del cambio.',
+                '<strong>3. Implementación:</strong> el agente programa dentro de las herramientas y el alcance permitidos.',
+                '<strong>4. Pruebas:</strong> casos derivados de los criterios de aceptación, con evidencia.',
+                '<strong>5. Revisión y seguridad:</strong> antes de fusionar, con las mismas reglas para todos.',
+            ], [
+                '<strong>1. Issue analysis:</strong> scope, actors and acceptance criteria, at autonomy A0.',
+                '<strong>2. Technical analysis and design:</strong> affected modules, risks and change plan.',
+                '<strong>3. Implementation:</strong> the agent codes within the allowed tools and scope.',
+                '<strong>4. Testing:</strong> cases derived from the acceptance criteria, with evidence.',
+                '<strong>5. Review and security:</strong> before merging, with the same rules for everyone.',
+            ]),
+            ('p', 'Si nos dicen su stack (.NET, Java, Node, Python…) y su herramienta de IA, les mandamos sin costo esta '
+                  'ruta de 5 prompts ya ajustada, para probarla en un proyecto real.',
+                  'Tell us your stack (.NET, Java, Node, Python…) and your AI tool, and we will send you this 5-prompt '
+                  'route tailored to it, free of charge, to try on a real project.'),
+        ])
+        + _lg_section('Precio por equipo', 'Team pricing', [
+            ('ul', [
+                '<strong>Gratis:</strong> los ' + n + ' prompts, sin límite y sin registro, para todo el equipo. '
+                '1 proyecto activo con variables, checklist y modo guiado.',
+                '<strong>Pro, por persona: ' + mensual + ' USD al mes</strong>' + anual_es + '. Proyectos ilimitados, '
+                'personalización por prompt y resultados de IA guardados. Cada persona entra con GitHub y tiene 1 semana '
+                'de prueba sin tarjeta, renovable una vez. Por ejemplo: 5 personas, ' + _usd_por_personas(mensual, 5)
+                + ' USD al mes; 10 personas, ' + _usd_por_personas(mensual, 10) + ' USD al mes.',
+                '<strong>Implementación de Lion Systems: bajo cotización.</strong> Reglas para sus agentes, integración '
+                'con su repositorio y su CI, y acompañamiento del equipo.',
+            ], [
+                '<strong>Free:</strong> all ' + n + ' prompts, unlimited and without an account, for the whole team. '
+                '1 active project with variables, checklist and guided mode.',
+                '<strong>Pro, per person: ' + mensual + ' USD per month</strong>' + anual_en + '. Unlimited projects, '
+                'per-prompt personalization and saved AI outputs. Each person signs in with GitHub and gets a 1-week '
+                'trial with no card, renewable once. For example: 5 people, ' + _usd_por_personas(mensual, 5)
+                + ' USD per month; 10 people, ' + _usd_por_personas(mensual, 10) + ' USD per month.',
+                '<strong>Lion Systems implementation: by quotation.</strong> Rules for your agents, integration with '
+                'your repository and CI, and team onboarding.',
+            ]),
+            ('p', NOTA_IMPUESTOS_ES, NOTA_IMPUESTOS_EN),
+        ])
+        + _lg_section('Cómo empezar hoy', 'How to start today', [
+            ('ul', [
+                'Abran <a href="/">la biblioteca</a> y copien el prompt de la etapa en la que están. No hace falta cuenta.',
+                'Si usan Claude Code, Claude Desktop o Cursor, conecten el catálogo con <code>npx -y ai-sdlc-prompts-mcp</code> '
+                'y pídanle al agente el prompt por su nombre.',
+                'Quien quiera guardar proyectos y resultados entra con GitHub y activa su semana de Pro sin tarjeta '
+                '(<a href="/precios.html">precios</a>).',
+                'Escríbannos a ' + contacto + ' con su stack y su herramienta, y les mandamos la ruta de 5 prompts ajustada.',
+            ], [
+                'Open <a href="/">the library</a> and copy the prompt for the stage you are in. No account needed.',
+                'If you use Claude Code, Claude Desktop or Cursor, connect the catalog with <code>npx -y ai-sdlc-prompts-mcp</code> '
+                'and ask the agent for the prompt by name.',
+                'Anyone who wants to save projects and results signs in with GitHub and starts their Pro week with no card '
+                '(<a href="/precios.html">pricing</a>).',
+                'Email us at ' + contacto + ' with your stack and your tool, and we will send you the tailored 5-prompt route.',
+            ]),
+        ])
+    )
+    return _legal_shell(
+        "equipos",
+        "AI-SDLC para equipos", "AI-SDLC for teams",
+        "AI-SDLC para equipos de desarrollo: " + n + " prompts con contrato de operación para que "
+        "Copilot, Claude Code o Cursor trabajen con las mismas reglas. Gratis para todo el equipo; Pro "
+        + mensual + " USD al mes por persona.",
+        "Las mismas reglas para la IA de todo su equipo",
+        "The same rules for your whole team&#39;s AI",
+        cuerpo,
+        actualizado=False,
+    )
 
 
 def build_terminos_page():
@@ -8457,6 +8581,9 @@ def build():
         target = LEGAL_OUTPUT_FILES[slug]
         target.write_text(builder(), encoding="utf-8")
         print(f"OK  -> {target.name}")
+
+    EQUIPOS_OUTPUT_FILE.write_text(build_equipos_page(), encoding="utf-8")
+    print(f"OK  -> {EQUIPOS_OUTPUT_FILE.name}")
 
 
 if __name__ == "__main__":

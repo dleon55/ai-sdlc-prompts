@@ -1,0 +1,61 @@
+"""equipos.html: oferta «AI-SDLC para equipos» (campaña aisdlc-equipos-dic26).
+
+La pagina cita el precio por persona, asi que debe decir exactamente lo
+mismo que precios.html y salir de la misma configuracion; tampoco puede
+prometer un plan de equipo con un solo cobro, porque no existe.
+"""
+import json
+import re
+from pathlib import Path
+
+import build
+
+ROOT = Path(__file__).resolve().parent.parent
+WORKFLOW = (ROOT / ".github" / "workflows" / "deploy.yml").read_text(encoding="utf-8")
+
+
+def _meta_precio(html):
+    m = re.search(r'<meta name="precio-mensual-usd" content="([^"]+)">', html)
+    assert m, "sin meta de precio"
+    return m.group(1)
+
+
+def test_page_on_disk_is_the_current_build():
+    assert (ROOT / "equipos.html").read_text(encoding="utf-8") == build.build_equipos_page()
+
+
+def test_price_matches_pricing_page_and_config():
+    html = build.build_equipos_page()
+    mensual = build.precio_mensual_usd()
+    assert _meta_precio(html) == mensual
+    assert _meta_precio(build.build_precios_page()) == mensual
+    assert mensual + " USD al mes" in html and mensual + " USD per month" in html
+    assert build._usd_por_personas(mensual, 10) + " USD al mes" in html
+
+
+def test_team_examples_are_per_person_arithmetic():
+    assert build._usd_por_personas("9", 5) == "45"
+    assert build._usd_por_personas("9", 10) == "90"
+    assert build._usd_por_personas("9.5", 3) == "28.50"
+
+
+def test_prompt_count_matches_the_library():
+    indice = json.loads((ROOT / "prompts-index.json").read_text(encoding="utf-8"))
+    prompts = indice["prompts"] if isinstance(indice, dict) and "prompts" in indice else indice
+    assert len(prompts) == build.EQUIPOS_NUM_PROMPTS
+
+
+def test_no_single_team_billing_or_cfdi_promise():
+    html = build.build_equipos_page()
+    assert build.NOTA_IMPUESTOS_ES in html and build.NOTA_IMPUESTOS_EN in html
+    for frase in ("factura única", "un solo cobro", "Sí emitimos CFDI", "precio fijo por equipo"):
+        assert frase not in html
+    assert "por persona" in html and "per person" in html
+
+
+def test_published_by_workflow_and_sitemap():
+    assert "cp equipos.html dist/equipos.html" in WORKFLOW
+    assert "${D}/equipos.html" in WORKFLOW
+    assert "equipos.html no se publico" in WORKFLOW
+    sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
+    assert "<loc>https://prompts.lionsystems.com.mx/equipos.html</loc>" in sitemap
