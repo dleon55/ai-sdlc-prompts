@@ -36,7 +36,7 @@ DOMINIO = "https://prompts.lionsystems.com.mx"
 EXTENSIONES = {".png", ".ico", ".svg", ".jpg", ".jpeg", ".webp", ".gif",
                ".css", ".js", ".xml", ".txt", ".json", ".html", ".webmanifest"}
 
-PAGINAS = ["index.html", "precios.html", "terminos.html", "privacidad.html", "reembolsos.html"]
+PAGINAS = ["index.html", "precios.html", "terminos.html", "privacidad.html", "reembolsos.html", "equipos.html"]
 
 
 def _recursos_propios(html):

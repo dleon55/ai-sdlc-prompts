@@ -164,6 +164,7 @@ jobs:
           cp terminos.html dist/terminos.html
           cp privacidad.html dist/privacidad.html
           cp reembolsos.html dist/reembolsos.html
+          cp equipos.html dist/equipos.html
           cp robots.txt dist/robots.txt
           cp sitemap.xml dist/sitemap.xml
           # og-image.png: la tarjeta que ven LinkedIn, WhatsApp y Slack al
@@ -315,6 +316,7 @@ jobs:
               dist/precios.html "${U}@${H}:/home/${U}/precios.html.new"
           scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \
               dist/terminos.html "${U}@${H}:/home/${U}/terminos.html.new"
+          scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \n              dist/equipos.html "${U}@${H}:/home/${U}/equipos.html.new"
           scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \
               dist/privacidad.html "${U}@${H}:/home/${U}/privacidad.html.new"
           scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \
@@ -349,6 +351,7 @@ jobs:
           CMD="${CMD}; sudo cp /home/${U}/terminos.html.new ${D}/terminos.html"
           CMD="${CMD}; sudo cp /home/${U}/privacidad.html.new ${D}/privacidad.html"
           CMD="${CMD}; sudo cp /home/${U}/reembolsos.html.new ${D}/reembolsos.html"
+          CMD="${CMD}; sudo cp /home/${U}/equipos.html.new ${D}/equipos.html"
           CMD="${CMD}; sudo cp /home/${U}/robots.txt.new ${D}/robots.txt"
           CMD="${CMD}; sudo cp /home/${U}/sitemap.xml.new ${D}/sitemap.xml"
           CMD="${CMD}; sudo cp /home/${U}/og-image.png.new ${D}/og-image.png"
@@ -367,9 +370,9 @@ jobs:
           CMD="${CMD}; sudo chown www-data:www-data ${D}/fonts/inter-latin.woff2 ${D}/fonts/plus-jakarta-sans-latin.woff2"
           CMD="${CMD}; sudo chmod 644 ${D}/fonts/inter-latin.woff2 ${D}/fonts/plus-jakarta-sans-latin.woff2"
           CMD="${CMD}; rm -f /home/${U}/inter-latin.woff2.new /home/${U}/plus-jakarta-sans-latin.woff2.new"
-          CMD="${CMD}; sudo chown www-data:www-data ${D}/index.html ${D}/precios.html ${D}/terminos.html ${D}/privacidad.html ${D}/reembolsos.html ${D}/robots.txt ${D}/sitemap.xml ${D}/og-image.png ${D}/prompts-text.es.json ${D}/prompts-text.en.json ${D}/favicon-32.png ${D}/apple-touch-icon.png"
-          CMD="${CMD}; sudo chmod 644 ${D}/index.html ${D}/precios.html ${D}/terminos.html ${D}/privacidad.html ${D}/reembolsos.html ${D}/robots.txt ${D}/sitemap.xml ${D}/og-image.png ${D}/prompts-text.es.json ${D}/prompts-text.en.json ${D}/favicon-32.png ${D}/apple-touch-icon.png"
-          CMD="${CMD}; rm -f /home/${U}/index.html.new /home/${U}/precios.html.new /home/${U}/terminos.html.new /home/${U}/privacidad.html.new /home/${U}/reembolsos.html.new /home/${U}/robots.txt.new /home/${U}/sitemap.xml.new"
+          CMD="${CMD}; sudo chown www-data:www-data ${D}/index.html ${D}/precios.html ${D}/terminos.html ${D}/privacidad.html ${D}/reembolsos.html ${D}/equipos.html ${D}/robots.txt ${D}/sitemap.xml ${D}/og-image.png ${D}/prompts-text.es.json ${D}/prompts-text.en.json ${D}/favicon-32.png ${D}/apple-touch-icon.png"
+          CMD="${CMD}; sudo chmod 644 ${D}/index.html ${D}/precios.html ${D}/terminos.html ${D}/privacidad.html ${D}/reembolsos.html ${D}/equipos.html ${D}/robots.txt ${D}/sitemap.xml ${D}/og-image.png ${D}/prompts-text.es.json ${D}/prompts-text.en.json ${D}/favicon-32.png ${D}/apple-touch-icon.png"
+          CMD="${CMD}; rm -f /home/${U}/index.html.new /home/${U}/precios.html.new /home/${U}/terminos.html.new /home/${U}/privacidad.html.new /home/${U}/reembolsos.html.new /home/${U}/equipos.html.new /home/${U}/robots.txt.new /home/${U}/sitemap.xml.new"
           CMD="${CMD}; echo DEPLOY_PROD_OK"
           CMD="${CMD}; stat ${D}/index.html"
           ssh -p "$P" -i ~/.ssh/gcp_key -o BatchMode=yes "${U}@${H}" "$CMD"
@@ -416,6 +419,10 @@ jobs:
               https://prompts.lionsystems.com.mx/sitemap.xml)
           [ "$SITEMAP_STATUS" = "200" ] || { echo "ERROR: sitemap.xml HTTP $SITEMAP_STATUS"; exit 1; }
           echo "SMOKE_OK: robots.txt y sitemap.xml verificados"
+          # equipos.html: nginx responde index.html con 200 si falta, asi que
+          # se busca su meta de precio, no solo el codigo HTTP.
+          curl -s --max-time 10 https://prompts.lionsystems.com.mx/equipos.html \n              | grep -q 'name="precio-mensual-usd"' || { echo "ERROR: equipos.html no se publico"; exit 1; }
+          echo "SMOKE_OK: equipos.html verificado"
           # /en/ (issue #201): debe servir la página en inglés, no el
           # index.html en español que nginx devuelve con 200 por try_files.
           EN_HTML=$(curl -s --max-time 20 https://prompts.lionsystems.com.mx/en/)
