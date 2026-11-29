@@ -316,7 +316,8 @@ jobs:
               dist/precios.html "${U}@${H}:/home/${U}/precios.html.new"
           scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \
               dist/terminos.html "${U}@${H}:/home/${U}/terminos.html.new"
-          scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \n              dist/equipos.html "${U}@${H}:/home/${U}/equipos.html.new"
+          scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \
+              dist/equipos.html "${U}@${H}:/home/${U}/equipos.html.new"
           scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \
               dist/privacidad.html "${U}@${H}:/home/${U}/privacidad.html.new"
           scp -P "$P" -i ~/.ssh/gcp_key -o BatchMode=yes \
@@ -421,7 +422,8 @@ jobs:
           echo "SMOKE_OK: robots.txt y sitemap.xml verificados"
           # equipos.html: nginx responde index.html con 200 si falta, asi que
           # se busca su meta de precio, no solo el codigo HTTP.
-          curl -s --max-time 10 https://prompts.lionsystems.com.mx/equipos.html \n              | grep -q 'name="precio-mensual-usd"' || { echo "ERROR: equipos.html no se publico"; exit 1; }
+          curl -s --max-time 10 https://prompts.lionsystems.com.mx/equipos.html \
+              | grep -q 'name="precio-mensual-usd"' || { echo "ERROR: equipos.html no se publico"; exit 1; }
           echo "SMOKE_OK: equipos.html verificado"
           # /en/ (issue #201): debe servir la página en inglés, no el
           # index.html en español que nginx devuelve con 200 por try_files.
