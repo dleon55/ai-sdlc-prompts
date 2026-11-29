@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { pool } from "../db.ts";
 import { asincrono } from "../asincrono.ts";
+import { validarEvento } from "../eventos.ts";
 
 // Rutas sin autenticacion. Ninguna de las dos expone datos de usuarios
 // individuales.
@@ -22,6 +23,22 @@ publicRouter.post("/prompt-stats/track", asincrono(async (req, res) => {
          copy_count = prompt_copy_stats.copy_count + 1,
          updated_at = now()`,
       [promptId],
+    );
+  }
+  res.status(204).end();
+}));
+
+// Eventos propios del embudo: contador por dia, sin datos de la persona
+// (ver src/eventos.ts). Siempre 204, se cuente o no: el navegador lo manda
+// con sendBeacon y no lee la respuesta.
+publicRouter.post("/eventos", asincrono(async (req, res) => {
+  const ev = validarEvento(req.body);
+  if (ev) {
+    await pool.query(
+      `insert into embudo_eventos_dia (dia, evento, plan, fuente, n)
+       values ((now() at time zone 'America/Mexico_City')::date, $1, $2, $3, 1)
+       on conflict (dia, evento, plan, fuente) do update set n = embudo_eventos_dia.n + 1`,
+      [ev.evento, ev.plan, ev.fuente],
     );
   }
   res.status(204).end();

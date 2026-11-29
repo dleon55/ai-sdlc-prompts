@@ -89,6 +89,24 @@ def plan_event_params(plan, source):
     return "{utm_product:'ai-sdlc-pro',utm_plan:'" + plan + "',source:'" + source + "'}"
 
 
+# Stub de gtag() que ademas refleja cada gtag('event', ...) en el backend
+# propio (POST /api/eventos, contador por dia sin datos de la persona). Asi
+# el embudo se mide aunque nadie pueda leer GA4 y aunque un bloqueador de
+# anuncios impida cargar gtag.js. Solo viajan el nombre del evento, el plan
+# y la fuente; el backend descarta cualquier otro campo y cualquier evento
+# fuera de su lista. sendBeacon sobrevive a la navegacion (el clic en un CTA
+# cambia de pagina enseguida); sin sendBeacon, fetch keepalive.
+GTAG_STUB_JS = (
+    'window.dataLayer=window.dataLayer||[];'
+    'function lsEvento(n,p){try{p=p||{};'
+    'var b=JSON.stringify({e:String(n),plan:String(p.utm_plan||p.plan||""),src:String(p.source||"")});'
+    'if(navigator.sendBeacon&&navigator.sendBeacon("/api/eventos",new Blob([b],{type:"application/json"})))return;'
+    'fetch("/api/eventos",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){});'
+    '}catch(e){}}'
+    'function gtag(){dataLayer.push(arguments);if(arguments[0]==="event")lsEvento(arguments[1],arguments[2]);}'
+)
+
+
 def plan_cta_onclick(event, plan, source):
     """onclick de un CTA de plan en paginas que no definen pxTrack."""
     return ("if(typeof gtag==='function')gtag('event','" + event + "',"
@@ -2205,6 +2223,14 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
   transition: border-color .15s, color .15s;
 }
 .landing-cta-secondary:hover { border-color: #6366f1; color: #a5b4fc; }
+.landing-hero p.landing-trial {
+  margin: 1.25rem auto 0; font-size: .85rem; color: var(--tx2); max-width: 560px; line-height: 1.6;
+}
+.landing-trial-btn {
+  background: none; border: none; padding: 0; font: inherit; font-weight: 700;
+  color: #a5b4fc; text-decoration: underline; cursor: pointer;
+}
+.landing-trial-btn:hover { color: #c7d2fe; }
 .landing-pain {
   background: var(--bg2); border-top: 1px solid var(--bdr);
   padding: 4rem 1.5rem;
@@ -2663,7 +2689,12 @@ function initAuth() {
 
 // El login es una navegación completa a GitHub vía el backend; al volver,
 // el backend regresa a ESTA misma página (?volver=), no a la portada.
-function signInWithGitHub(destino) {
+function signInWithGitHub(destino, fuente) {
+  // Inicio de alta: se cuenta antes de salir a GitHub (sendBeacon
+  // sobrevive a la navegación). Las altas terminadas salen de `users`.
+  if (typeof gtag === 'function') {
+    gtag('event', 'signup_started', { source: (typeof fuente === 'string' && fuente) ? fuente : 'app_header' });
+  }
   // Desde la portada se entra directo a la app ('/app'); desde cualquier
   // otra página se vuelve a la misma.
   var volver = (typeof destino === 'string' && destino.charAt(0) === '/')
@@ -5682,12 +5713,22 @@ document.addEventListener('DOMContentLoaded', function() {
 LANDING_JS = """
 /* ═══════ ROUTING client-side ═══════ */
 (function() {
+  var _vistasContadas = {};
   function route() {
     var isApp = isAppRoute();
     var lr = document.getElementById('landing-root');
     var ar = document.getElementById('app-root');
     if (lr) lr.classList.toggle('landing-hidden', isApp);
     if (ar) ar.classList.toggle('app-hidden', !isApp);
+
+    // Una vista por pantalla y carga: el log de nginx cuenta tambien bots
+    // que no ejecutan JS; este evento (reflejado en /api/eventos) cuenta
+    // solo navegadores reales, y separa portada de app.
+    var vista = isApp ? 'app_view' : 'landing_view';
+    if (!_vistasContadas[vista] && typeof gtag === 'function') {
+      _vistasContadas[vista] = true;
+      gtag('event', vista, { source: isApp ? 'app' : 'landing' });
+    }
 
     // Si entramos a la app (incluyendo navegación por hash/popstate sin
     // reload completo), inicializar datos de la app si no se ha hecho.
@@ -5728,7 +5769,7 @@ def get_landing_html(n, lang='es'):
         # día: anónimo -> "Iniciar sesión"; con sesión -> su usuario, que lleva
         # a la app.
         f'    <div class="landing-nav-actions">\n'
-        f'      <button type="button" class="landing-nav-login" id="landing-auth-btn" onclick="signInWithGitHub(\'/app\')">'
+        f'      <button type="button" class="landing-nav-login" id="landing-auth-btn" onclick="signInWithGitHub(\'/app\', \'landing_nav\')">'
         f'<svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>'
         f'<span id="landing-auth-label"><span class="fw-lang-es">Iniciar sesión</span><span class="fw-lang-en">Sign in</span></span></button>\n'
         f'      <a class="landing-nav-cta" href="/app" onclick="{plan_cta_onclick("plan_cta_click", "free", "landing_nav")}">{ls["cta_nav"]}</a>\n'
@@ -5742,6 +5783,12 @@ def get_landing_html(n, lang='es'):
         f'      <a class="landing-cta-primary" href="/app" onclick="{plan_cta_onclick("plan_cta_click", "free", "landing_hero")}">{ls["cta_primary"]}</a>\n'
         f'      <a class="landing-cta-secondary" href="/precios.html" onclick="{plan_cta_onclick("pricing_cta_click", "pro", "landing")}">{ls["cta_secondary"]}</a>\n'
         f'    </div>\n'
+        # Alta: antes nada en la portada decía qué gana uno al entrar con
+        # GitHub (el único botón era «Iniciar sesión», sin beneficio), y en
+        # 9 días hubo 3 clics y 0 altas. Aquí se dice el beneficio, el plazo
+        # y el precio posterior, sin esconder que copiar sigue siendo gratis.
+        f'    <p class="landing-trial">{ls["trial_note"].format(precio=_texto_precio_pro(lang))} '
+        f'<button type="button" class="landing-trial-btn" onclick="signInWithGitHub(\'/app\', \'landing_hero_trial\')">{ls["cta_trial"]}</button></p>\n'
         f'  </section>\n'
         f'  <section class="landing-pain">\n'
         f'    <div class="landing-pain-inner">\n'
@@ -6115,7 +6162,7 @@ def build_precios_page():
         '<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>\n'
         '<script async src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F"></script>\n'
         '<script>\n'
-        'window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}'
+        + GTAG_STUB_JS +
         'gtag("js",new Date());gtag("config","G-C5JKYNZ62F");\n'
         # La detección inicial ya corrió arriba en <head> (evita el
         # parpadeo de idioma); aquí solo queda el botón para cambiarlo
@@ -6231,6 +6278,7 @@ def build_precios_page():
         # Tras el login, el backend devuelve a ESTA pagina (?volver=), no a
         # la portada: el visitante vuelve a precios listo para suscribirse.
         'function pxSignIn(){\n'
+        '  pxTrack("signup_started",{source:"pricing"});\n'
         '  window.location.href="/api/auth/login?volver="+encodeURIComponent("/precios.html");\n'
         '}\n'
         'function pxInitAuth(){\n'
@@ -7566,7 +7614,7 @@ def build():
         # interacción del usuario, nunca durante la carga inicial, así que
         # nada se pierde y se saca de la ruta crítica de carga (issue:
         # performance de carga inicial).
-        '<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-C5JKYNZ62F");'
+        '<script>' + GTAG_STUB_JS + 'gtag("js",new Date());gtag("config","G-C5JKYNZ62F");'
         'window.addEventListener("load",function(){var s=document.createElement("script");s.async=true;'
         's.src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F";document.head.appendChild(s);'
         # La sesion se consulta al backend propio tras window.load, fuera de
@@ -8134,7 +8182,7 @@ def build():
         '    <div class="modal-body wall-modal-body">\n'
         f'      <p class="fw-lang-es">Copiar los {TOTAL_PROMPTS} prompts sigue siendo gratis siempre. Regístrate gratis con GitHub para crear más de un proyecto, personalizar prompts y guardar resultados de IA — 1 semana de acceso Pro sin costo.</p>\n'
         f'      <p class="fw-lang-en">Copying all {TOTAL_PROMPTS} prompts stays free forever. Sign up free with GitHub to create more than one project, personalize prompts, and save AI outputs — 1 week of free Pro access.</p>\n'
-        '      <button class="auth-btn" onclick="closeRegisterWall();signInWithGitHub();">'
+        '      <button class="auth-btn" onclick="closeRegisterWall();signInWithGitHub(undefined, \'register_wall\');">'
         '<svg width="13" height="13" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true" style="flex-shrink:0">'
         '<path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>'
         '</svg>'
