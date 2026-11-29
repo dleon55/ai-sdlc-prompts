@@ -116,6 +116,18 @@ create table if not exists prompt_copy_stats (
   updated_at timestamptz not null default now()
 );
 
+-- ───────────────────────── embudo_eventos_dia ─────────────────────────
+-- Eventos propios del embudo (POST /api/eventos, ver src/eventos.ts):
+-- contador por dia de Mexico. Sin IP, usuario ni user-agent, a proposito.
+create table if not exists embudo_eventos_dia (
+  dia     date not null,
+  evento  text not null,
+  plan    text not null default '',
+  fuente  text not null default '',
+  n       int  not null default 0,
+  primary key (dia, evento, plan, fuente)
+);
+
 -- ───────────────────────── apply_paddle_subscription_event ─────────────────────────
 -- La unica via de invocacion es el propio backend
 -- (backend/src/routes/webhooks/paddle.ts), con su propia conexion de base

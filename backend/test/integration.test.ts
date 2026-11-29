@@ -89,5 +89,19 @@ test("esquema + checkTrialStatus + aislamiento por usuario", { skip: !tieneDb },
     assert.equal(second.rows[0].applied, false);
   });
 
+  await t.test("embudo_eventos_dia acumula por dia, evento, plan y fuente", async () => {
+    await pool.query("delete from embudo_eventos_dia where fuente = 'prueba_integracion'");
+    const sql = `insert into embudo_eventos_dia (dia, evento, plan, fuente, n)
+       values ((now() at time zone 'America/Mexico_City')::date, $1, $2, $3, 1)
+       on conflict (dia, evento, plan, fuente) do update set n = embudo_eventos_dia.n + 1`;
+    await pool.query(sql, ["plan_cta_click", "free", "prueba_integracion"]);
+    await pool.query(sql, ["plan_cta_click", "free", "prueba_integracion"]);
+    const { rows } = await pool.query<{ n: number }>(
+      "select n from embudo_eventos_dia where fuente = 'prueba_integracion'",
+    );
+    assert.deepEqual(rows.map((r) => r.n), [2]);
+    await pool.query("delete from embudo_eventos_dia where fuente = 'prueba_integracion'");
+  });
+
   await pool.end();
 });

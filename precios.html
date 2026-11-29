@@ -108,7 +108,7 @@ h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;}
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F"></script>
 <script>
-window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-C5JKYNZ62F");
+window.dataLayer=window.dataLayer||[];function lsEvento(n,p){try{p=p||{};var b=JSON.stringify({e:String(n),plan:String(p.utm_plan||p.plan||""),src:String(p.source||"")});if(navigator.sendBeacon&&navigator.sendBeacon("/api/eventos",new Blob([b],{type:"application/json"})))return;fetch("/api/eventos",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){});}catch(e){}}function gtag(){dataLayer.push(arguments);if(arguments[0]==="event")lsEvento(arguments[1],arguments[2]);}gtag("js",new Date());gtag("config","G-C5JKYNZ62F");
 var PX_I18N_KEY="AI_SDLC_language";
 function pxSetLang(lang){
   document.documentElement.lang=lang;document.documentElement.setAttribute("data-lang",lang);
@@ -178,6 +178,7 @@ function pxPollPro(intentos){
   });
 }
 function pxSignIn(){
+  pxTrack("signup_started",{source:"pricing"});
   window.location.href="/api/auth/login?volver="+encodeURIComponent("/precios.html");
 }
 function pxInitAuth(){
