@@ -1393,6 +1393,19 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
   border: 1px solid rgba(34,197,94,.35); vertical-align: middle;
 }
 .landing-footer-legal { display: flex; flex-wrap: wrap; gap: 1rem; }
+.cross-notice {
+  border-top: 1px solid var(--bdr); padding: .55rem 2rem;
+  display: flex; align-items: center; justify-content: center; gap: .75rem;
+  background: var(--bg2); font-size: .78rem; color: var(--tx2);
+}
+.cross-notice[hidden] { display: none; }
+.cross-notice a { color: #a5b4fc; font-weight: 600; text-decoration: none; }
+.cross-notice a:hover { text-decoration: underline; }
+.cross-notice-close {
+  background: none; border: 0; color: var(--tx3); cursor: pointer;
+  font-size: 1rem; line-height: 1; padding: .1rem .4rem;
+}
+.cross-notice-close:hover { color: var(--tx1, #fff); }
 .landing-footer-legal a { color: var(--tx3); text-decoration: none; }
 .landing-footer-legal a:hover { color: var(--tx2); text-decoration: underline; }
 
@@ -1570,6 +1583,11 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
       <a class="landing-cta-secondary" href="https://www.lionsystems.com.mx/contactus?subject=ai-sdlc-pro-product-auditoria&amp;utm_source=ai-sdlc-pro&amp;utm_medium=cta&amp;utm_product=ai-sdlc-pro&amp;utm_plan=enterprise&amp;utm_content=landing" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','b2b_audit_cta_click',{utm_product:'ai-sdlc-pro',utm_plan:'enterprise',source:'landing'});"><span class="fw-lang-es">Solicitar auditoría empresarial</span><span class="fw-lang-en">Request an enterprise audit</span></a>
     </div>
   </section>
+  <aside class="cross-notice" id="cross-notice" aria-label="Notice from Lion Systems" data-testid="aviso-cruzado">
+    <span>Building a system and need a senior team? <a href="https://www.lionsystems.com.mx/contactus?utm_source=ai-sdlc&amp;utm_medium=aviso-cruzado&amp;utm_campaign=cross-celula&amp;utm_product=ai-sdlc-pro" target="_blank" rel="noopener">Lion Systems →</a></span>
+    <button type="button" class="cross-notice-close" aria-label="Dismiss notice" onclick="try{localStorage.setItem('ls-aviso-cruzado-celula','1')}catch(e){}this.parentNode.hidden=true">×</button>
+  </aside>
+  <script>try{if(localStorage.getItem('ls-aviso-cruzado-celula')==='1')document.getElementById('cross-notice').hidden=true}catch(e){}</script>
   <footer class="landing-footer">
     <span>AI-SDLC Pro © 2026 Lion Systems</span>
     <span class="landing-footer-legal">

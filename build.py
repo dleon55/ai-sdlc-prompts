@@ -66,6 +66,38 @@ def lionsystems_audit_cta_url(source):
     return LIONSYSTEMS_AUDIT_CTA_URL + "&amp;utm_plan=enterprise&amp;utm_content=" + source
 LIONSYSTEMS_HOME_CTA_URL = "https://lionsystems.com.mx/?" + LIONSYSTEMS_CTA_UTM
 
+# Aviso cruzado (aprobado por David León el 2026-11-29): franja fina y
+# descartable arriba del pie de la portada que ofrece la célula senior de
+# Lion Systems al público técnico. Sin cookies ni rastreo: el cierre se
+# recuerda en localStorage. Su propia campaña (cross-celula) para medirla
+# aparte de los demás CTAs.
+CROSS_CELULA_URL = (
+    "https://www.lionsystems.com.mx/contactus"
+    "?utm_source=ai-sdlc&amp;utm_medium=aviso-cruzado&amp;utm_campaign=cross-celula"
+    "&amp;utm_product=ai-sdlc-pro"
+)
+CROSS_NOTICE_STORAGE_KEY = "ls-aviso-cruzado-celula"
+
+
+def cross_notice_html(ls):
+    """Franja del aviso cruzado + el script mínimo que la oculta si se cerró.
+
+    El script va justo después del elemento y corre en línea (la CSP ya
+    permite 'unsafe-inline'), así que un visitante que la cerró no la ve
+    parpadear. localStorage puede lanzar (modo privado, datos bloqueados):
+    todo acceso va en try/catch y, si falla, la franja simplemente se queda.
+    """
+    key = CROSS_NOTICE_STORAGE_KEY
+    return (
+        f'  <aside class="cross-notice" id="cross-notice" aria-label="{ls["cross_label"]}" data-testid="aviso-cruzado">\n'
+        f'    <span>{ls["cross_text"]} '
+        f'<a href="{CROSS_CELULA_URL}" target="_blank" rel="noopener">{ls["cross_link"]}</a></span>\n'
+        f'    <button type="button" class="cross-notice-close" aria-label="{ls["cross_close"]}" '
+        f'onclick="try{{localStorage.setItem(\'{key}\',\'1\')}}catch(e){{}}this.parentNode.hidden=true">\u00d7</button>\n'
+        f'  </aside>\n'
+        f'  <script>try{{if(localStorage.getItem(\'{key}\')===\'1\')document.getElementById(\'cross-notice\').hidden=true}}catch(e){{}}</script>\n'
+    )
+
 # Medicion por plan (issue #220). Los CTAs Free y Pro llevan a paginas de
 # este mismo dominio (/app, /precios.html): ponerles utm_* en el href haria
 # que GA4 abriera una sesion nueva y borrara la fuente real del visitante
@@ -2313,6 +2345,19 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
   border: 1px solid rgba(34,197,94,.35); vertical-align: middle;
 }
 .landing-footer-legal { display: flex; flex-wrap: wrap; gap: 1rem; }
+.cross-notice {
+  border-top: 1px solid var(--bdr); padding: .55rem 2rem;
+  display: flex; align-items: center; justify-content: center; gap: .75rem;
+  background: var(--bg2); font-size: .78rem; color: var(--tx2);
+}
+.cross-notice[hidden] { display: none; }
+.cross-notice a { color: #a5b4fc; font-weight: 600; text-decoration: none; }
+.cross-notice a:hover { text-decoration: underline; }
+.cross-notice-close {
+  background: none; border: 0; color: var(--tx3); cursor: pointer;
+  font-size: 1rem; line-height: 1; padding: .1rem .4rem;
+}
+.cross-notice-close:hover { color: var(--tx1, #fff); }
 .landing-footer-legal a { color: var(--tx3); text-decoration: none; }
 .landing-footer-legal a:hover { color: var(--tx2); text-decoration: underline; }
 
@@ -5839,6 +5884,7 @@ def get_landing_html(n, lang='es'):
         '      <a class="landing-cta-secondary" href="' + lionsystems_audit_cta_url("landing") + '" target="_blank" rel="noopener" onclick="' + plan_cta_onclick("b2b_audit_cta_click", "enterprise", "landing") + '"><span class="fw-lang-es">Solicitar auditoría empresarial</span><span class="fw-lang-en">Request an enterprise audit</span></a>\n'
         f'    </div>\n'
         f'  </section>\n'
+        + cross_notice_html(ls) +
         f'  <footer class="landing-footer">\n'
         f'    <span>{ls["footer_copyright"]}</span>\n'
         # Enlaces legales: Paddle exige que el dominio donde corre el
