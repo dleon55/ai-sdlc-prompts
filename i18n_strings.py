@@ -265,6 +265,10 @@ LANDING_STRINGS = {
         'footer_privacy': 'Privacidad',
         'footer_refunds': 'Reembolsos',
         'footer_pricing': 'Precios',
+        'cross_label': 'Aviso de Lion Systems',
+        'cross_text': '¿Construyes un sistema y necesitas un equipo senior?',
+        'cross_link': 'Lion Systems →',
+        'cross_close': 'Cerrar aviso',
     },
     'en': {
         'page_title': '{n} prompts for AI coding agents, with security | AI-SDLC',
@@ -304,6 +308,10 @@ LANDING_STRINGS = {
         'footer_privacy': 'Privacy',
         'footer_refunds': 'Refunds',
         'footer_pricing': 'Pricing',
+        'cross_label': 'Notice from Lion Systems',
+        'cross_text': 'Building a system and need a senior team?',
+        'cross_link': 'Lion Systems →',
+        'cross_close': 'Dismiss notice',
     }
 }
 
