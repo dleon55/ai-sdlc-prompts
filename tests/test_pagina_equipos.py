@@ -59,3 +59,10 @@ def test_published_by_workflow_and_sitemap():
     assert "equipos.html no se publico" in WORKFLOW
     sitemap = (ROOT / "sitemap.xml").read_text(encoding="utf-8")
     assert "<loc>https://prompts.lionsystems.com.mx/equipos.html</loc>" in sitemap
+
+
+def test_workflow_has_no_literal_backslash_n_in_shell_lines():
+    """Regresion del 29-nov: un salto de linea escrito como barra-n literal
+    dejo a scp buscando un archivo llamado n y tumbo deploy-gcp."""
+    for i, linea in enumerate(WORKFLOW.splitlines(), 1):
+        assert " \\n " not in linea, f"deploy.yml:{i} tiene una barra-n literal"
