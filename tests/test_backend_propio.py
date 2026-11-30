@@ -49,7 +49,10 @@ def test_backend_api_usa_la_cookie_del_mismo_origen_y_nunca_lanza():
 
 
 def test_el_checkout_manda_el_usuario_de_la_sesion_propia():
-    assert "customData:{user_id:_pxUser.id}" in BUILD
+    # Con sesion el checkout lleva el usuario; sin sesion, el token de reclamo
+    # del pago con correo (docs/pago-con-correo.md).
+    assert "var datos=_pxUser?{user_id:_pxUser.id}:{claim_token:pxClaimToken(true)};" in BUILD
+    assert "customData:datos," in BUILD
     assert "_pxUser=(res&&res.user)?res.user:null;" in BUILD
 
 

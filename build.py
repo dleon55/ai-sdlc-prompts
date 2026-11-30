@@ -6190,18 +6190,20 @@ def build_precios_page():
         + _anual_btn +
         '    <button id="px-subscribe-btn" class="px-cta" style="border:none;cursor:pointer;" onclick="pxStartCheckout()">'
         '<span class="fw-lang-es">Suscribirme</span><span class="fw-lang-en">Subscribe</span></button>\n'
-        # El pago exige entrar antes con GitHub (el Pro se liga a esa cuenta).
-        # Sin avisarlo, «Suscribirme» mandaba a GitHub por sorpresa: 20 personas
-        # vieron precios en la semana del 22-nov y ninguna llegó a pagar.
-        '    <p id="px-paso-github" class="px-foot fw-lang-es"><strong>Cómo se paga:</strong> primero entras con tu cuenta de GitHub '
-        '(así tu Pro queda ligado a tu cuenta; no creas otra contraseña) y en seguida se abre el pago seguro de Paddle. '
-        'Si ya entraste, el pago se abre directo.</p>\n'
-        '    <p id="px-paso-github-en" class="px-foot fw-lang-en"><strong>How payment works:</strong> you first sign in with your GitHub account '
-        '(so Pro is tied to your account; no new password) and Paddle\u2019s secure checkout opens right after. '
-        'If you are already signed in, checkout opens directly.</p>\n'
+        # Pago con correo (docs/pago-con-correo.md, aprobado por David el
+        # 30-nov): ya no hay que entrar con GitHub ANTES de pagar. Se paga con
+        # el correo en Paddle y despues se entra con GitHub para activar.
+        '    <p id="px-paso-github" class="px-foot fw-lang-es"><strong>Cómo se paga:</strong> pagas sólo con tu correo en el pago seguro de Paddle, '
+        'sin crear cuenta antes. Después entras con tu cuenta de GitHub, en este mismo navegador, y tu Pro se activa. '
+        'Si ya entraste, se activa al instante.</p>\n'
+        '    <p id="px-paso-github-en" class="px-foot fw-lang-en"><strong>How payment works:</strong> you pay with just your email in Paddle\u2019s secure checkout, '
+        'no account needed first. Then you sign in with your GitHub account, in this same browser, and Pro is activated. '
+        'If you are already signed in, it activates right away.</p>\n'
         '    <p class="px-foot fw-lang-es">' + _renueva_es + ' Puedes cancelarla desde el enlace de gestión incluido en el recibo de Paddle o solicitándola a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Consulta <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">términos</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacidad</a> y <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">reembolsos</a> antes de pagar.</p>\n'
         '    <p class="px-foot fw-lang-en">' + _renueva_en + ' You can cancel through the management link in your Paddle receipt or by requesting it at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Review the <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">terms</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacy notice</a>, and <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">refund policy</a> before paying.</p>\n'
         '    <p id="px-sub-status" class="px-foot" style="margin-top:.75rem;"></p>\n'
+        '    <button id="px-activar" class="px-cta" style="display:none;border:none;cursor:pointer;" onclick="pxSignIn()">'
+        '<span class="fw-lang-es">Entrar con GitHub para activar mi Pro</span><span class="fw-lang-en">Sign in with GitHub to activate Pro</span></button>\n'
         '  </div>\n'
         '  <div class="px-card">\n'
         '    <h2><span class="fw-lang-es">¿Necesitas implementación empresarial?</span><span class="fw-lang-en">Need enterprise implementation?</span></h2>\n'
@@ -6283,7 +6285,7 @@ def build_precios_page():
         # Se ocultan AMBOS botones. Antes solo se ocultaba el mensual: el
         # anual se agrego despues y esta funcion no se actualizo, asi que un
         # cliente Pro seguia viendo "Pagar anual" activo.
-        '  ["px-subscribe-btn","px-subscribe-annual-btn","px-paso-github","px-paso-github-en"].forEach(function(id){\n'
+        '  ["px-subscribe-btn","px-subscribe-annual-btn","px-paso-github","px-paso-github-en","px-activar"].forEach(function(id){\n'
         '    var b=document.getElementById(id);if(b)b.style.display="none";\n'
         '  });\n'
         '  pxSetStatus("Ya tienes acceso Pro activo — ¡gracias!","You already have active Pro access — thank you!");\n'
@@ -6336,11 +6338,44 @@ def build_precios_page():
         '  pxTrack("signup_started",{source:"pricing"});\n'
         '  window.location.href="/api/auth/login?volver="+encodeURIComponent("/precios.html");\n'
         '}\n'
+        # Pago con correo: token de reclamo (docs/pago-con-correo.md). Se crea
+        # al abrir el checkout sin sesion, viaja en custom_data y se marca como
+        # pagado solo al volver con ?checkout=success; asi un checkout cerrado
+        # sin pagar no deja a nadie viendo "activando…".
+        'var PX_CLAIM_KEY="AI_SDLC_claim_token",PX_CLAIM_PAID="AI_SDLC_claim_paid";\n'
+        'function pxClaimToken(crear){\n'
+        '  try{\n'
+        '    var t=localStorage.getItem(PX_CLAIM_KEY);\n'
+        '    if(!t&&crear&&window.crypto&&crypto.getRandomValues){\n'
+        '      var b=new Uint8Array(32);crypto.getRandomValues(b);\n'
+        '      t=btoa(String.fromCharCode.apply(null,b)).replace(/\\+/g,"-").replace(/\\//g,"_").replace(/=+$/,"");\n'
+        '      localStorage.setItem(PX_CLAIM_KEY,t);\n'
+        '    }\n'
+        '    return t||null;\n'
+        '  }catch(e){return null;}\n'
+        '}\n'
+        'function pxClaimPagado(){try{return localStorage.getItem(PX_CLAIM_PAID)==="1"&&!!localStorage.getItem(PX_CLAIM_KEY);}catch(e){return false;}}\n'
+        'function pxClaimLimpiar(){try{localStorage.removeItem(PX_CLAIM_KEY);localStorage.removeItem(PX_CLAIM_PAID);}catch(e){}}\n'
+        'function pxPedirActivacion(){\n'
+        '  pxSetStatus("Pago recibido. Para activar tu Pro, entra con tu cuenta de GitHub (un clic).","Payment received. To activate Pro, sign in with your GitHub account (one click).");\n'
+        '  var b=document.getElementById("px-activar");if(b)b.style.display="";\n'
+        '}\n'
+        'function pxClaim(intentos){\n'
+        '  var t=pxClaimToken(false);if(!t||!_pxUser||typeof fetch!=="function")return;\n'
+        '  fetch("/api/checkout/claim",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t})}).then(function(r){\n'
+        '    if(r.status===200){pxClaimLimpiar();pxTrack("checkout_claimed",{source:"pricing"});pxTrackPurchase();pxShowPro();return;}\n'
+        '    if(r.status===409){pxTrack("checkout_claim_conflict",{});pxSetStatus("Tu cuenta ya tenía una suscripción activa y este pago quedó aparte. Escríbenos a soporte@lionsystems.com.mx y lo resolvemos sin doble cobro.","Your account already had an active subscription, so this payment was kept apart. Email soporte@lionsystems.com.mx and we will sort it out with no double charge.");return;}\n'
+        '    if(r.status===202&&intentos<8){pxSetStatus("Pago recibido — activando tu acceso…","Payment received — activating your access…");setTimeout(function(){pxClaim(intentos+1);},Math.min(1000*Math.pow(2,intentos),15000));return;}\n'
+        '    if(r.status===202){pxSetStatus("Tu pago se registró. La activación puede tardar unos minutos — recarga esta página.","Your payment went through. Activation can take a few minutes — reload this page.");}\n'
+        '  }).catch(function(){});\n'
+        '}\n'
         'function pxInitAuth(){\n'
         '  pxApi("/api/auth/session").then(function(res){\n'
         '    _pxUser=(res&&res.user)?res.user:null;\n'
-        '    if(!_pxUser)return;\n'
         '    var vieneDePagar=window.location.search.indexOf("checkout=success")>=0;\n'
+        '    if(vieneDePagar&&pxClaimToken(false)){try{localStorage.setItem(PX_CLAIM_PAID,"1");}catch(e){}}\n'
+        '    if(!_pxUser){if(pxClaimPagado())pxPedirActivacion();return;}\n'
+        '    if(pxClaimPagado()){pxClaim(0);return;}\n'
         '    if(vieneDePagar){pxPollPro(0);return;}\n'
         '    pxApi("/api/trial/status").then(function(r){\n'
         '      if(r&&r.subscribed)pxShowPro();\n'
@@ -6383,13 +6418,18 @@ def build_precios_page():
         # en la landing sin pista de que debia volver a precios: el embudo se
         # rompia justo antes de cobrar. Ahora se autentica desde aqui y
         # regresa a esta misma pagina gracias a redirectTo.
-        '  if(!_pxUser){\n'
+        # Sin sesion se paga con el correo y un token de reclamo. Solo si el
+        # navegador no guarda nada (localStorage bloqueado) se vuelve al flujo
+        # anterior: entrar primero con GitHub.
+        '  var datos=_pxUser?{user_id:_pxUser.id}:{claim_token:pxClaimToken(true)};\n'
+        '  if(!_pxUser&&!datos.claim_token){\n'
         '    pxTrack("checkout_login_required",{source:"pricing"});\n'
         '    pxSetStatus("Necesitas una cuenta para suscribirte — te redirigimos a GitHub…",'
         '"You need an account to subscribe — redirecting you to GitHub…");\n'
         '    pxSignIn();\n'
         '    return;\n'
         '  }\n'
+        '  if(!_pxUser)pxTrack("checkout_sin_sesion",{source:"pricing"});\n'
         '  pxTrack("checkout_open_requested",' + plan_event_params("pro", "pricing") + ');\n'
         # El plan anual solo se abre si de verdad hay un precio anual
         # configurado; si no, cae al mensual en vez de abrir un checkout
@@ -6400,7 +6440,7 @@ def build_precios_page():
         '  try{localStorage.setItem(PX_PLAN_KEY,plan);}catch(e){}\n'
         '  Paddle.Checkout.open({\n'
         '    items:[{priceId:precio,quantity:1}],\n'
-        '    customData:{user_id:_pxUser.id},\n'
+        '    customData:datos,\n'
         '    settings:{successUrl:window.location.origin+"/precios.html?checkout=success"}\n'
         '  });\n'
         '}\n'
