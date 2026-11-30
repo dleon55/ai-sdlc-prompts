@@ -207,6 +207,11 @@ T = {
         "ref_footer": ("---\n\n*Fuente: AI-SDLC Pro ({site}), licencia CC BY 4.0. "
                        "Adaptado al formato SKILL.md: se añadió esta nota; el texto del prompt no cambió. "
                        "Versión con proyectos, variables persistentes y resultados por prompt: {precios}*\n"),
+        "atrib_dir": "Adaptado al formato SKILL.md a partir de AI-SDLC — {site} — CC BY 4.0. Más información: {precios}",
+        "ref_footer_dir": ("---\n\n*Fuente: AI-SDLC ({site}), licencia CC BY 4.0. "
+                           "Adaptado al formato SKILL.md: se añadió esta nota; el texto del prompt no cambió. "
+                           "Más información: {precios}*\n"),
+        "plugin_dir": "112 prompts AI-SDLC en español como skills por fase (análisis, diseño, pruebas, revisión, operación, seguridad…). Más información: {precios}",
     },
     "en": {
         "fase": "AI-SDLC phase",
@@ -231,6 +236,11 @@ T = {
         "ref_footer": ("---\n\n*Source: AI-SDLC Pro ({site}), CC BY 4.0 license. "
                        "Adapted to the SKILL.md format: this note was added; the prompt text is unchanged. "
                        "Version with projects, persistent variables and per-prompt results: {precios}*\n"),
+        "atrib_dir": "Adapted to the SKILL.md format from AI-SDLC — {site} — CC BY 4.0. More information: {precios}",
+        "ref_footer_dir": ("---\n\n*Source: AI-SDLC ({site}), CC BY 4.0 license. "
+                           "Adapted to the SKILL.md format: this note was added; the prompt text is unchanged. "
+                           "More information: {precios}*\n"),
+        "plugin_dir": "112 AI-SDLC prompts in English as per-phase skills (analysis, design, testing, review, operations, security…). More information: {precios}",
     },
 }
 
@@ -327,7 +337,10 @@ def generar(out: Path, sin_precios: bool = False) -> dict:
     resumen = {"skills": {}, "references": {}}
 
     for lang in LANGS:
-        t = T[lang]
+        t = dict(T[lang])
+        if sin_precios:
+            # Sin enlace a planes ni oferta de pago: sólo atribución y sitio.
+            t["atrib"], t["ref_footer"] = t["atrib_dir"], t["ref_footer_dir"]
         plugin = f"ai-sdlc-{lang}"
         base = out / "plugins" / plugin
         framework = PROMPTS_DIR / ("00-framework.md" if lang == "es" else "00-framework.en.md")
@@ -418,7 +431,7 @@ def generar(out: Path, sin_precios: bool = False) -> dict:
         plugin_json = {
             "name": plugin,
             "version": SKILLS_VERSION,
-            "description": (
+            "description": t["plugin_dir"].format(precios=precios_url) if sin_precios else (
                 "112 prompts AI-SDLC en español como skills por fase (análisis, diseño, pruebas, revisión, operación, seguridad…). "
                 f"Proyectos y variables persistentes en el plan Pro: {precios_url}"
                 if lang == "es" else

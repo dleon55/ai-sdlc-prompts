@@ -188,6 +188,8 @@ def test_variante_sin_precios_para_directorios(tmp_path):
             texto = f.read_text(encoding="utf-8")
             assert "precios.html" not in texto, f"{f}: enlaza a la página de planes"
             assert "/pricing" not in texto
+            if f.name in ("SKILL.md", "plugin.json"):  # el texto de un prompt puede citar planes
+                assert "plan Pro" not in texto and "Pro plan" not in texto and "Planes:" not in texto
     sm = (plugins / "ai-sdlc-es" / "skills" / "sdlc-como-desarrollar-un-sistema" / "SKILL.md").read_text(encoding="utf-8")
     assert build_skills.SITE_URL_DIRECTORIO in sm and "CC BY 4.0" in sm
     # La variante normal no cambia: sigue enlazando a planes.
