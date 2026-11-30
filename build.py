@@ -6190,6 +6190,15 @@ def build_precios_page():
         + _anual_btn +
         '    <button id="px-subscribe-btn" class="px-cta" style="border:none;cursor:pointer;" onclick="pxStartCheckout()">'
         '<span class="fw-lang-es">Suscribirme</span><span class="fw-lang-en">Subscribe</span></button>\n'
+        # El pago exige entrar antes con GitHub (el Pro se liga a esa cuenta).
+        # Sin avisarlo, «Suscribirme» mandaba a GitHub por sorpresa: 20 personas
+        # vieron precios en la semana del 22-nov y ninguna llegó a pagar.
+        '    <p id="px-paso-github" class="px-foot fw-lang-es"><strong>Cómo se paga:</strong> primero entras con tu cuenta de GitHub '
+        '(así tu Pro queda ligado a tu cuenta; no creas otra contraseña) y en seguida se abre el pago seguro de Paddle. '
+        'Si ya entraste, el pago se abre directo.</p>\n'
+        '    <p id="px-paso-github-en" class="px-foot fw-lang-en"><strong>How payment works:</strong> you first sign in with your GitHub account '
+        '(so Pro is tied to your account; no new password) and Paddle\u2019s secure checkout opens right after. '
+        'If you are already signed in, checkout opens directly.</p>\n'
         '    <p class="px-foot fw-lang-es">' + _renueva_es + ' Puedes cancelarla desde el enlace de gestión incluido en el recibo de Paddle o solicitándola a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Consulta <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">términos</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacidad</a> y <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">reembolsos</a> antes de pagar.</p>\n'
         '    <p class="px-foot fw-lang-en">' + _renueva_en + ' You can cancel through the management link in your Paddle receipt or by requesting it at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Review the <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">terms</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacy notice</a>, and <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">refund policy</a> before paying.</p>\n'
         '    <p id="px-sub-status" class="px-foot" style="margin-top:.75rem;"></p>\n'
@@ -6274,7 +6283,7 @@ def build_precios_page():
         # Se ocultan AMBOS botones. Antes solo se ocultaba el mensual: el
         # anual se agrego despues y esta funcion no se actualizo, asi que un
         # cliente Pro seguia viendo "Pagar anual" activo.
-        '  ["px-subscribe-btn","px-subscribe-annual-btn"].forEach(function(id){\n'
+        '  ["px-subscribe-btn","px-subscribe-annual-btn","px-paso-github","px-paso-github-en"].forEach(function(id){\n'
         '    var b=document.getElementById(id);if(b)b.style.display="none";\n'
         '  });\n'
         '  pxSetStatus("Ya tienes acceso Pro activo — ¡gracias!","You already have active Pro access — thank you!");\n'
