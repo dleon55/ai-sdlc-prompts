@@ -228,8 +228,8 @@ DEFAULT_LANGUAGE = 'es'
 # Strings de Landing Page
 LANDING_STRINGS = {
     'es': {
-        'page_title': '{n} prompts para agentes de IA, con seguridad | AI-SDLC',
-        'meta_description': '{n} prompts en español e inglés para Claude, Copilot y Cursor: modelado de amenazas, auditoría de dependencias, respuesta a incidentes y más. Gratis.',
+        'page_title': '{n} prompts gratis para programar con IA | AI-SDLC',
+        'meta_description': '{n} prompts en español para Claude, Copilot y Cursor, gratis y sin registro: análisis, diseño, pruebas, seguridad y despliegue de software.',
         'hero_title': 'Deja de improvisar con IA.<br><em>Dirige cada fase del SDLC.</em>',
         'hero_subtitle': '{n} prompts estructurados para guiar a Copilot, Claude, Cursor y Windsurf en análisis, diseño, implementación, pruebas, CI/CD y documentación — en español, listos para producción.',
         'hero_badge': 'Framework profesional · {n} prompts',
