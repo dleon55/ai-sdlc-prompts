@@ -71,22 +71,43 @@ a{color:#a5b4fc;}
     <li><strong>Minimum evidence:</strong> what it must deliver so a human can review the result.</li>
   </ul>
   <h2><span class="fw-lang-es">Caso de uso típico: un cambio de punta a punta</span><span class="fw-lang-en">Typical use case: one change, end to end</span></h2>
+  <p class="fw-lang-es">La misma ruta de 5 prompts para cualquier stack. Cada paso tiene su nivel de autonomía; antes del paso 1 se pega el bloque de <code>00-framework</code> y el contexto de su stack.</p>
+  <p class="fw-lang-en">The same 5-prompt route for any stack. Each step has its autonomy level; before step 1 you paste the <code>00-framework</code> block and your stack context.</p>
   <ul class="fw-lang-es">
-    <li><strong>1. Análisis del issue:</strong> alcance, actores y criterios de aceptación, con autonomía A0.</li>
-    <li><strong>2. Análisis técnico y diseño:</strong> módulos afectados, riesgos y plan del cambio.</li>
-    <li><strong>3. Implementación:</strong> el agente programa dentro de las herramientas y el alcance permitidos.</li>
-    <li><strong>4. Pruebas:</strong> casos derivados de los criterios de aceptación, con evidencia.</li>
-    <li><strong>5. Revisión y seguridad:</strong> antes de fusionar, con las mismas reglas para todos.</li>
+    <li><strong>1. Análisis del issue</strong> (<code>02-01-analisis-issue</code>, A0, solo analiza): alcance, actores y criterios de aceptación.</li>
+    <li><strong>2. Plan de implementación</strong> (<code>05-01-plan-implementacion</code>, A1, propone sin aplicar): pasos, archivos a tocar y pruebas por paso.</li>
+    <li><strong>3. Implementación</strong> (<code>06-01-implementacion-multiagente</code>, A2, en rama aislada, sin commit ni push): cambio por archivo y pruebas corridas.</li>
+    <li><strong>4. Pruebas unitarias</strong> (<code>07-07-implementacion-pruebas-unitarias</code>, A2): casos derivados de los criterios del paso 1, con su resultado.</li>
+    <li><strong>5. Revisión del PR</strong> (<code>08-01-revision-completa-pr</code>, A1): calidad, seguridad y cumplimiento antes de fusionar.</li>
   </ul>
   <ul class="fw-lang-en">
-    <li><strong>1. Issue analysis:</strong> scope, actors and acceptance criteria, at autonomy A0.</li>
-    <li><strong>2. Technical analysis and design:</strong> affected modules, risks and change plan.</li>
-    <li><strong>3. Implementation:</strong> the agent codes within the allowed tools and scope.</li>
-    <li><strong>4. Testing:</strong> cases derived from the acceptance criteria, with evidence.</li>
-    <li><strong>5. Review and security:</strong> before merging, with the same rules for everyone.</li>
+    <li><strong>1. Issue analysis</strong> (<code>02-01-analisis-issue</code>, A0, analyze only): scope, actors and acceptance criteria.</li>
+    <li><strong>2. Implementation plan</strong> (<code>05-01-plan-implementacion</code>, A1, proposes without applying): steps, files to touch and tests per step.</li>
+    <li><strong>3. Implementation</strong> (<code>06-01-implementacion-multiagente</code>, A2, on an isolated branch, no commit or push): change per file and tests run.</li>
+    <li><strong>4. Unit tests</strong> (<code>07-07-implementacion-pruebas-unitarias</code>, A2): cases derived from the step 1 criteria, with their result.</li>
+    <li><strong>5. PR review</strong> (<code>08-01-revision-completa-pr</code>, A1): quality, security and compliance before merging.</li>
   </ul>
-  <p class="fw-lang-es">Si nos dicen su stack (.NET, Java, Node, Python…) y su herramienta de IA, les mandamos sin costo esta ruta de 5 prompts ya ajustada, para probarla en un proyecto real.</p>
-  <p class="fw-lang-en">Tell us your stack (.NET, Java, Node, Python…) and your AI tool, and we will send you this 5-prompt route tailored to it, free of charge, to try on a real project.</p>
+  <p class="fw-lang-es">Para código heredado, agreguen <code>02-02-analisis-tecnico</code> entre el paso 1 y el 2. Ustedes solo ponen el issue, el repositorio y la rama.</p>
+  <p class="fw-lang-en">For legacy code, add <code>02-02-analisis-tecnico</code> between steps 1 and 2. You only provide the issue, the repository and the branch.</p>
+  <h2><span class="fw-lang-es">Lo que cambia por stack</span><span class="fw-lang-en">What changes per stack</span></h2>
+  <p class="fw-lang-es">Los prompts son los mismos en todos los lenguajes; así el equipo entero trabaja con las mismas reglas. Por stack solo cambia el bloque de contexto: con qué se prueba, qué se corre para validar y qué se revisa primero.</p>
+  <p class="fw-lang-en">The prompts are the same for every language, so the whole team works under the same rules. Per stack, only the context block changes: how it is tested, what is run to validate, and what is reviewed first.</p>
+  <ul class="fw-lang-es">
+    <li><strong>.NET (ASP.NET Core):</strong> pruebas con xUnit y Moq o NSubstitute; valida con <code>dotnet build -warnaserror</code>, <code>dotnet test</code> y <code>dotnet format --verify-no-changes</code>; revisa primero <code>[Authorize]</code> en endpoints nuevos, SQL crudo en EF Core, validación de DTOs y secretos fuera de appsettings.</li>
+    <li><strong>Node + Express:</strong> pruebas con Jest o Vitest y Supertest; valida con <code>npm run lint</code>, <code>npm test</code> y <code>npx tsc --noEmit</code>; revisa primero la validación de entrada en cada ruta, el orden de los middlewares, helmet y CORS, y consultas parametrizadas.</li>
+    <li><strong>React:</strong> pruebas con Vitest o Jest y React Testing Library; valida con <code>npm run lint</code>, <code>npm test</code> y <code>npm run build</code>; revisa primero <code>dangerouslySetInnerHTML</code>, dónde se guardan los tokens, estados de carga y error, y accesibilidad (WCAG 2.1 AA).</li>
+    <li><strong>Angular:</strong> pruebas con Jasmine/Karma o Jest y TestBed; valida con <code>ng lint</code>, <code>ng test --watch=false</code> y <code>ng build</code>; revisa primero <code>bypassSecurityTrust*</code>, guards e interceptores, desuscripción de observables y accesibilidad.</li>
+    <li><strong>Front y back juntos</strong> (Angular + .NET, React + Node): el análisis del paso 1 se hace una vez para el issue y la ruta se corre por cada capa con su bloque. Java, Python o PHP llevan su propio bloque con el mismo formato.</li>
+  </ul>
+  <ul class="fw-lang-en">
+    <li><strong>.NET (ASP.NET Core):</strong> tests with xUnit and Moq or NSubstitute; validate with <code>dotnet build -warnaserror</code>, <code>dotnet test</code> and <code>dotnet format --verify-no-changes</code>; review first <code>[Authorize]</code> on new endpoints, raw SQL in EF Core, DTO validation and secrets outside appsettings.</li>
+    <li><strong>Node + Express:</strong> tests with Jest or Vitest and Supertest; validate with <code>npm run lint</code>, <code>npm test</code> and <code>npx tsc --noEmit</code>; review first input validation on every route, middleware order, helmet and CORS, and parameterized queries.</li>
+    <li><strong>React:</strong> tests with Vitest or Jest and React Testing Library; validate with <code>npm run lint</code>, <code>npm test</code> and <code>npm run build</code>; review first <code>dangerouslySetInnerHTML</code>, where tokens are stored, loading and error states, and accessibility (WCAG 2.1 AA).</li>
+    <li><strong>Angular:</strong> tests with Jasmine/Karma or Jest and TestBed; validate with <code>ng lint</code>, <code>ng test --watch=false</code> and <code>ng build</code>; review first <code>bypassSecurityTrust*</code>, guards and interceptors, observable unsubscription and accessibility.</li>
+    <li><strong>Front and back together</strong> (Angular + .NET, React + Node): step 1 analysis is done once for the issue and the route runs per layer with its block. Java, Python or PHP get their own block in the same format.</li>
+  </ul>
+  <p class="fw-lang-es">Si nos dicen su stack y su herramienta de IA, les mandamos sin costo el bloque de contexto ya escrito y la ruta lista para probarla en un proyecto real.</p>
+  <p class="fw-lang-en">Tell us your stack and your AI tool, and we will send you the context block already written and the route ready to try on a real project, free of charge.</p>
   <h2><span class="fw-lang-es">Precio por equipo</span><span class="fw-lang-en">Team pricing</span></h2>
   <ul class="fw-lang-es">
     <li><strong>Gratis:</strong> los 112 prompts, sin límite y sin registro, para todo el equipo. 1 proyecto activo con variables, checklist y modo guiado.</li>

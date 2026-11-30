@@ -45,6 +45,25 @@ def test_prompt_count_matches_the_library():
     assert len(prompts) == build.EQUIPOS_NUM_PROMPTS
 
 
+def test_route_prompts_exist_in_library_and_page():
+    indice = json.loads((ROOT / "prompts-index.json").read_text(encoding="utf-8"))
+    prompts = indice["prompts"] if isinstance(indice, dict) and "prompts" in indice else indice
+    ids = {p["id"] for p in prompts}
+    html = build.build_equipos_page()
+    assert len(build.EQUIPOS_RUTA_PROMPTS) == 5
+    for pid in build.EQUIPOS_RUTA_PROMPTS + ("02-02-analisis-tecnico",):
+        assert pid in ids, f"{pid} no existe en la biblioteca"
+        assert "<code>" + pid + "</code>" in html
+
+
+def test_stack_profiles_in_both_languages():
+    html = build.build_equipos_page()
+    for stack in (".NET (ASP.NET Core)", "Node + Express", "React", "Angular"):
+        assert html.count("<strong>" + stack + ":</strong>") == 2, stack
+    for cmd in ("dotnet test", "npx tsc --noEmit", "npm run build", "ng test --watch=false"):
+        assert cmd in html
+
+
 def test_no_single_team_billing_or_cfdi_promise():
     html = build.build_equipos_page()
     assert build.NOTA_IMPUESTOS_ES in html and build.NOTA_IMPUESTOS_EN in html

@@ -6745,6 +6745,15 @@ def _lg_section(h_es, h_en, blocks):
 
 EQUIPOS_OUTPUT_FILE = Path(__file__).parent / "equipos.html"
 EQUIPOS_NUM_PROMPTS = 112
+# Ruta de 5 prompts que la pagina ofrece; una prueba exige que existan en
+# prompts-index.json para que un renombre no deje la pagina citando IDs muertos.
+EQUIPOS_RUTA_PROMPTS = (
+    "02-01-analisis-issue",
+    "05-01-plan-implementacion",
+    "06-01-implementacion-multiagente",
+    "07-07-implementacion-pruebas-unitarias",
+    "08-01-revision-completa-pr",
+)
 
 
 def _usd_por_personas(mensual, personas):
@@ -6766,6 +6775,7 @@ def build_equipos_page():
     anual_en = (' or <strong>' + anual + ' USD per year</strong>') if anual else ''
     mail = LEGAL_CONTACT_EMAIL
     contacto = '<a href="mailto:' + mail + '?subject=AI-SDLC%20para%20equipos">' + mail + '</a>'
+    r = EQUIPOS_RUTA_PROMPTS
     cuerpo = (
         '  <p class="fw-lang-es">' + n + ' prompts en español con contrato de operación, para que '
         'Copilot, Claude Code o Cursor trabajen igual en cada desarrollador y en cada etapa del ciclo de software.</p>\n'
@@ -6793,23 +6803,68 @@ def build_equipos_page():
             ]),
         ])
         + _lg_section('Caso de uso típico: un cambio de punta a punta', 'Typical use case: one change, end to end', [
+            ('p', 'La misma ruta de 5 prompts para cualquier stack. Cada paso tiene su nivel de autonomía; '
+                  'antes del paso 1 se pega el bloque de <code>00-framework</code> y el contexto de su stack.',
+                  'The same 5-prompt route for any stack. Each step has its autonomy level; before step 1 you paste '
+                  'the <code>00-framework</code> block and your stack context.'),
             ('ul', [
-                '<strong>1. Análisis del issue:</strong> alcance, actores y criterios de aceptación, con autonomía A0.',
-                '<strong>2. Análisis técnico y diseño:</strong> módulos afectados, riesgos y plan del cambio.',
-                '<strong>3. Implementación:</strong> el agente programa dentro de las herramientas y el alcance permitidos.',
-                '<strong>4. Pruebas:</strong> casos derivados de los criterios de aceptación, con evidencia.',
-                '<strong>5. Revisión y seguridad:</strong> antes de fusionar, con las mismas reglas para todos.',
+                '<strong>1. Análisis del issue</strong> (<code>' + r[0] + '</code>, A0, solo analiza): alcance, actores y criterios de aceptación.',
+                '<strong>2. Plan de implementación</strong> (<code>' + r[1] + '</code>, A1, propone sin aplicar): pasos, archivos a tocar y pruebas por paso.',
+                '<strong>3. Implementación</strong> (<code>' + r[2] + '</code>, A2, en rama aislada, sin commit ni push): cambio por archivo y pruebas corridas.',
+                '<strong>4. Pruebas unitarias</strong> (<code>' + r[3] + '</code>, A2): casos derivados de los criterios del paso 1, con su resultado.',
+                '<strong>5. Revisión del PR</strong> (<code>' + r[4] + '</code>, A1): calidad, seguridad y cumplimiento antes de fusionar.',
             ], [
-                '<strong>1. Issue analysis:</strong> scope, actors and acceptance criteria, at autonomy A0.',
-                '<strong>2. Technical analysis and design:</strong> affected modules, risks and change plan.',
-                '<strong>3. Implementation:</strong> the agent codes within the allowed tools and scope.',
-                '<strong>4. Testing:</strong> cases derived from the acceptance criteria, with evidence.',
-                '<strong>5. Review and security:</strong> before merging, with the same rules for everyone.',
+                '<strong>1. Issue analysis</strong> (<code>' + r[0] + '</code>, A0, analyze only): scope, actors and acceptance criteria.',
+                '<strong>2. Implementation plan</strong> (<code>' + r[1] + '</code>, A1, proposes without applying): steps, files to touch and tests per step.',
+                '<strong>3. Implementation</strong> (<code>' + r[2] + '</code>, A2, on an isolated branch, no commit or push): change per file and tests run.',
+                '<strong>4. Unit tests</strong> (<code>' + r[3] + '</code>, A2): cases derived from the step 1 criteria, with their result.',
+                '<strong>5. PR review</strong> (<code>' + r[4] + '</code>, A1): quality, security and compliance before merging.',
             ]),
-            ('p', 'Si nos dicen su stack (.NET, Java, Node, Python…) y su herramienta de IA, les mandamos sin costo esta '
-                  'ruta de 5 prompts ya ajustada, para probarla en un proyecto real.',
-                  'Tell us your stack (.NET, Java, Node, Python…) and your AI tool, and we will send you this 5-prompt '
-                  'route tailored to it, free of charge, to try on a real project.'),
+            ('p', 'Para código heredado, agreguen <code>02-02-analisis-tecnico</code> entre el paso 1 y el 2. '
+                  'Ustedes solo ponen el issue, el repositorio y la rama.',
+                  'For legacy code, add <code>02-02-analisis-tecnico</code> between steps 1 and 2. '
+                  'You only provide the issue, the repository and the branch.'),
+        ])
+        + _lg_section('Lo que cambia por stack', 'What changes per stack', [
+            ('p', 'Los prompts son los mismos en todos los lenguajes; así el equipo entero trabaja con las mismas reglas. '
+                  'Por stack solo cambia el bloque de contexto: con qué se prueba, qué se corre para validar y qué se revisa primero.',
+                  'The prompts are the same for every language, so the whole team works under the same rules. '
+                  'Per stack, only the context block changes: how it is tested, what is run to validate, and what is reviewed first.'),
+            ('ul', [
+                '<strong>.NET (ASP.NET Core):</strong> pruebas con xUnit y Moq o NSubstitute; valida con <code>dotnet build -warnaserror</code>, '
+                '<code>dotnet test</code> y <code>dotnet format --verify-no-changes</code>; revisa primero <code>[Authorize]</code> en endpoints nuevos, '
+                'SQL crudo en EF Core, validación de DTOs y secretos fuera de appsettings.',
+                '<strong>Node + Express:</strong> pruebas con Jest o Vitest y Supertest; valida con <code>npm run lint</code>, <code>npm test</code> '
+                'y <code>npx tsc --noEmit</code>; revisa primero la validación de entrada en cada ruta, el orden de los middlewares, helmet y CORS, '
+                'y consultas parametrizadas.',
+                '<strong>React:</strong> pruebas con Vitest o Jest y React Testing Library; valida con <code>npm run lint</code>, <code>npm test</code> '
+                'y <code>npm run build</code>; revisa primero <code>dangerouslySetInnerHTML</code>, dónde se guardan los tokens, estados de carga '
+                'y error, y accesibilidad (WCAG 2.1 AA).',
+                '<strong>Angular:</strong> pruebas con Jasmine/Karma o Jest y TestBed; valida con <code>ng lint</code>, <code>ng test --watch=false</code> '
+                'y <code>ng build</code>; revisa primero <code>bypassSecurityTrust*</code>, guards e interceptores, desuscripción de observables '
+                'y accesibilidad.',
+                '<strong>Front y back juntos</strong> (Angular + .NET, React + Node): el análisis del paso 1 se hace una vez para el issue '
+                'y la ruta se corre por cada capa con su bloque. Java, Python o PHP llevan su propio bloque con el mismo formato.',
+            ], [
+                '<strong>.NET (ASP.NET Core):</strong> tests with xUnit and Moq or NSubstitute; validate with <code>dotnet build -warnaserror</code>, '
+                '<code>dotnet test</code> and <code>dotnet format --verify-no-changes</code>; review first <code>[Authorize]</code> on new endpoints, '
+                'raw SQL in EF Core, DTO validation and secrets outside appsettings.',
+                '<strong>Node + Express:</strong> tests with Jest or Vitest and Supertest; validate with <code>npm run lint</code>, <code>npm test</code> '
+                'and <code>npx tsc --noEmit</code>; review first input validation on every route, middleware order, helmet and CORS, '
+                'and parameterized queries.',
+                '<strong>React:</strong> tests with Vitest or Jest and React Testing Library; validate with <code>npm run lint</code>, <code>npm test</code> '
+                'and <code>npm run build</code>; review first <code>dangerouslySetInnerHTML</code>, where tokens are stored, loading and error '
+                'states, and accessibility (WCAG 2.1 AA).',
+                '<strong>Angular:</strong> tests with Jasmine/Karma or Jest and TestBed; validate with <code>ng lint</code>, <code>ng test --watch=false</code> '
+                'and <code>ng build</code>; review first <code>bypassSecurityTrust*</code>, guards and interceptors, observable unsubscription '
+                'and accessibility.',
+                '<strong>Front and back together</strong> (Angular + .NET, React + Node): step 1 analysis is done once for the issue and the '
+                'route runs per layer with its block. Java, Python or PHP get their own block in the same format.',
+            ]),
+            ('p', 'Si nos dicen su stack y su herramienta de IA, les mandamos sin costo el bloque de contexto ya escrito y la ruta lista '
+                  'para probarla en un proyecto real.',
+                  'Tell us your stack and your AI tool, and we will send you the context block already written and the route ready '
+                  'to try on a real project, free of charge.'),
         ])
         + _lg_section('Precio por equipo', 'Team pricing', [
             ('ul', [
