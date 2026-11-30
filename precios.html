@@ -90,11 +90,12 @@ h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;}
     <p class="px-foot fw-lang-es">El precio se muestra <strong>antes de impuestos</strong>: Paddle, como comerciante registrado, aplica el IVA o impuesto equivalente de tu país al momento del pago y lo desglosa en tu recibo. <strong>No emitimos CFDI</strong>; el recibo que te envía Paddle es tu comprobante de pago.</p>
     <p class="px-foot fw-lang-en">The price is shown <strong>before taxes</strong>: Paddle, as merchant of record, applies the VAT or equivalent tax of your country at checkout and itemises it on your receipt. <strong>We do not issue a CFDI</strong> (Mexican tax invoice); the receipt Paddle sends you is your proof of payment.</p>
     <button id="px-subscribe-btn" class="px-cta" style="border:none;cursor:pointer;" onclick="pxStartCheckout()"><span class="fw-lang-es">Suscribirme</span><span class="fw-lang-en">Subscribe</span></button>
-    <p id="px-paso-github" class="px-foot fw-lang-es"><strong>Cómo se paga:</strong> primero entras con tu cuenta de GitHub (así tu Pro queda ligado a tu cuenta; no creas otra contraseña) y en seguida se abre el pago seguro de Paddle. Si ya entraste, el pago se abre directo.</p>
-    <p id="px-paso-github-en" class="px-foot fw-lang-en"><strong>How payment works:</strong> you first sign in with your GitHub account (so Pro is tied to your account; no new password) and Paddle’s secure checkout opens right after. If you are already signed in, checkout opens directly.</p>
+    <p id="px-paso-github" class="px-foot fw-lang-es"><strong>Cómo se paga:</strong> pagas sólo con tu correo en el pago seguro de Paddle, sin crear cuenta antes. Después entras con tu cuenta de GitHub, en este mismo navegador, y tu Pro se activa. Si ya entraste, se activa al instante.</p>
+    <p id="px-paso-github-en" class="px-foot fw-lang-en"><strong>How payment works:</strong> you pay with just your email in Paddle’s secure checkout, no account needed first. Then you sign in with your GitHub account, in this same browser, and Pro is activated. If you are already signed in, it activates right away.</p>
     <p class="px-foot fw-lang-es">La suscripción se renueva mensualmente hasta que la canceles. Puedes cancelarla desde el enlace de gestión incluido en el recibo de Paddle o solicitándola a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Consulta <a href="/terminos.html" onclick="pxTrack('legal_policy_opened',{policy:'terms'});">términos</a>, <a href="/privacidad.html" onclick="pxTrack('legal_policy_opened',{policy:'privacy'});">privacidad</a> y <a href="/reembolsos.html" onclick="pxTrack('legal_policy_opened',{policy:'refunds'});">reembolsos</a> antes de pagar.</p>
     <p class="px-foot fw-lang-en">The subscription renews monthly until you cancel it. You can cancel through the management link in your Paddle receipt or by requesting it at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Review the <a href="/terminos.html" onclick="pxTrack('legal_policy_opened',{policy:'terms'});">terms</a>, <a href="/privacidad.html" onclick="pxTrack('legal_policy_opened',{policy:'privacy'});">privacy notice</a>, and <a href="/reembolsos.html" onclick="pxTrack('legal_policy_opened',{policy:'refunds'});">refund policy</a> before paying.</p>
     <p id="px-sub-status" class="px-foot" style="margin-top:.75rem;"></p>
+    <button id="px-activar" class="px-cta" style="display:none;border:none;cursor:pointer;" onclick="pxSignIn()"><span class="fw-lang-es">Entrar con GitHub para activar mi Pro</span><span class="fw-lang-en">Sign in with GitHub to activate Pro</span></button>
   </div>
   <div class="px-card">
     <h2><span class="fw-lang-es">¿Necesitas implementación empresarial?</span><span class="fw-lang-en">Need enterprise implementation?</span></h2>
@@ -153,7 +154,7 @@ function pxApi(path){
 var _pxYaPro=false;
 function pxShowPro(){
   _pxYaPro=true;
-  ["px-subscribe-btn","px-subscribe-annual-btn","px-paso-github","px-paso-github-en"].forEach(function(id){
+  ["px-subscribe-btn","px-subscribe-annual-btn","px-paso-github","px-paso-github-en","px-activar"].forEach(function(id){
     var b=document.getElementById(id);if(b)b.style.display="none";
   });
   pxSetStatus("Ya tienes acceso Pro activo — ¡gracias!","You already have active Pro access — thank you!");
@@ -183,11 +184,40 @@ function pxSignIn(){
   pxTrack("signup_started",{source:"pricing"});
   window.location.href="/api/auth/login?volver="+encodeURIComponent("/precios.html");
 }
+var PX_CLAIM_KEY="AI_SDLC_claim_token",PX_CLAIM_PAID="AI_SDLC_claim_paid";
+function pxClaimToken(crear){
+  try{
+    var t=localStorage.getItem(PX_CLAIM_KEY);
+    if(!t&&crear&&window.crypto&&crypto.getRandomValues){
+      var b=new Uint8Array(32);crypto.getRandomValues(b);
+      t=btoa(String.fromCharCode.apply(null,b)).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+      localStorage.setItem(PX_CLAIM_KEY,t);
+    }
+    return t||null;
+  }catch(e){return null;}
+}
+function pxClaimPagado(){try{return localStorage.getItem(PX_CLAIM_PAID)==="1"&&!!localStorage.getItem(PX_CLAIM_KEY);}catch(e){return false;}}
+function pxClaimLimpiar(){try{localStorage.removeItem(PX_CLAIM_KEY);localStorage.removeItem(PX_CLAIM_PAID);}catch(e){}}
+function pxPedirActivacion(){
+  pxSetStatus("Pago recibido. Para activar tu Pro, entra con tu cuenta de GitHub (un clic).","Payment received. To activate Pro, sign in with your GitHub account (one click).");
+  var b=document.getElementById("px-activar");if(b)b.style.display="";
+}
+function pxClaim(intentos){
+  var t=pxClaimToken(false);if(!t||!_pxUser||typeof fetch!=="function")return;
+  fetch("/api/checkout/claim",{method:"POST",credentials:"same-origin",headers:{"Content-Type":"application/json"},body:JSON.stringify({token:t})}).then(function(r){
+    if(r.status===200){pxClaimLimpiar();pxTrack("checkout_claimed",{source:"pricing"});pxTrackPurchase();pxShowPro();return;}
+    if(r.status===409){pxTrack("checkout_claim_conflict",{});pxSetStatus("Tu cuenta ya tenía una suscripción activa y este pago quedó aparte. Escríbenos a soporte@lionsystems.com.mx y lo resolvemos sin doble cobro.","Your account already had an active subscription, so this payment was kept apart. Email soporte@lionsystems.com.mx and we will sort it out with no double charge.");return;}
+    if(r.status===202&&intentos<8){pxSetStatus("Pago recibido — activando tu acceso…","Payment received — activating your access…");setTimeout(function(){pxClaim(intentos+1);},Math.min(1000*Math.pow(2,intentos),15000));return;}
+    if(r.status===202){pxSetStatus("Tu pago se registró. La activación puede tardar unos minutos — recarga esta página.","Your payment went through. Activation can take a few minutes — reload this page.");}
+  }).catch(function(){});
+}
 function pxInitAuth(){
   pxApi("/api/auth/session").then(function(res){
     _pxUser=(res&&res.user)?res.user:null;
-    if(!_pxUser)return;
     var vieneDePagar=window.location.search.indexOf("checkout=success")>=0;
+    if(vieneDePagar&&pxClaimToken(false)){try{localStorage.setItem(PX_CLAIM_PAID,"1");}catch(e){}}
+    if(!_pxUser){if(pxClaimPagado())pxPedirActivacion();return;}
+    if(pxClaimPagado()){pxClaim(0);return;}
     if(vieneDePagar){pxPollPro(0);return;}
     pxApi("/api/trial/status").then(function(r){
       if(r&&r.subscribed)pxShowPro();
@@ -210,12 +240,14 @@ function pxStartCheckout(anual){
     pxSetStatus("No se pudo cargar el pago -- intenta recargar la página.","Could not load payment -- try reloading the page.");
     return;
   }
-  if(!_pxUser){
+  var datos=_pxUser?{user_id:_pxUser.id}:{claim_token:pxClaimToken(true)};
+  if(!_pxUser&&!datos.claim_token){
     pxTrack("checkout_login_required",{source:"pricing"});
     pxSetStatus("Necesitas una cuenta para suscribirte — te redirigimos a GitHub…","You need an account to subscribe — redirecting you to GitHub…");
     pxSignIn();
     return;
   }
+  if(!_pxUser)pxTrack("checkout_sin_sesion",{source:"pricing"});
   pxTrack("checkout_open_requested",{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing'});
   var precio=(anual&&PADDLE_PRICE_ID_ANNUAL)?PADDLE_PRICE_ID_ANNUAL:PADDLE_PRICE_ID;
   var plan=(precio===PADDLE_PRICE_ID_ANNUAL)?"annual":"monthly";
@@ -223,7 +255,7 @@ function pxStartCheckout(anual){
   try{localStorage.setItem(PX_PLAN_KEY,plan);}catch(e){}
   Paddle.Checkout.open({
     items:[{priceId:precio,quantity:1}],
-    customData:{user_id:_pxUser.id},
+    customData:datos,
     settings:{successUrl:window.location.origin+"/precios.html?checkout=success"}
   });
 }

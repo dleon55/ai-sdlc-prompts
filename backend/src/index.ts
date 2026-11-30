@@ -5,6 +5,7 @@ import { promptStateRouter } from "./routes/promptState.ts";
 import { trialRouter } from "./routes/trial.ts";
 import { publicRouter } from "./routes/public.ts";
 import { paddleWebhookRouter } from "./routes/webhooks/paddle.ts";
+import { checkoutRouter } from "./checkout/claim.ts";
 import { direccionDeEscucha } from "./escucha.ts";
 import { manejadorDeErrores } from "./asincrono.ts";
 
@@ -27,6 +28,7 @@ app.use("/api/auth", authRouter);
 app.use("/api/projects", projectsRouter);
 app.use("/api/project-prompt-state", promptStateRouter);
 app.use("/api/trial", trialRouter);
+app.use("/api/checkout", checkoutRouter);
 app.use("/api", publicRouter);
 
 app.use(manejadorDeErrores);

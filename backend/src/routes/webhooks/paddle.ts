@@ -11,6 +11,7 @@ import { Router, type Request } from "express";
 import { pool } from "../../db.ts";
 import { crearAlertador, mensajeDe } from "./alertas.ts";
 import { asincrono } from "../../asincrono.ts";
+import { hashToken, tokenValido } from "../../checkout/claim.ts";
 
 export const paddleWebhookRouter = Router();
 
@@ -119,6 +120,8 @@ paddleWebhookRouter.post("/", asincrono(async (req: Request, res) => {
   }
 
   let params: ParametrosEvento;
+  // Pago con correo (docs/pago-con-correo.md): sin user_id, con token.
+  let claimHash: string | null = null;
 
   if (eventType.startsWith("subscription.")) {
     const paddleSubscriptionId = texto(data.id);
@@ -129,6 +132,9 @@ paddleWebhookRouter.post("/", asincrono(async (req: Request, res) => {
     const customData = esObjeto(data.custom_data) ? data.custom_data : {};
     const periodo = esObjeto(data.current_billing_period) ? data.current_billing_period : {};
     const estadoPaddle = texto(data.status);
+    if (!texto(customData.user_id) && tokenValido(customData.claim_token)) {
+      claimHash = hashToken(customData.claim_token);
+    }
     params = {
       p_event_id: eventId,
       p_event_type: eventType,
@@ -168,12 +174,14 @@ paddleWebhookRouter.post("/", asincrono(async (req: Request, res) => {
 
   try {
     const { rows } = await pool.query<{ applied: boolean }>(
-      `select apply_paddle_subscription_event($1, $2, $3, $4, $5, $6, $7, $8) as applied`,
+      claimHash
+        ? `select apply_paddle_claim_event($1, $2, $3, $4, $5, $6, $7, $8) as applied`
+        : `select apply_paddle_subscription_event($1, $2, $3, $4, $5, $6, $7, $8) as applied`,
       [
         params.p_event_id,
         params.p_event_type,
         params.p_occurred_at,
-        params.p_user_id,
+        claimHash ?? params.p_user_id,
         params.p_subscription_id,
         params.p_customer_id,
         params.p_status,

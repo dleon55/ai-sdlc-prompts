@@ -109,6 +109,27 @@ create table if not exists paddle_webhook_events (
   processed_at timestamptz
 );
 
+-- ───────────────────────── pending_subscriptions ─────────────────────────
+-- Pago con correo, sin sesion (docs/pago-con-correo.md). El navegador que
+-- abre el checkout genera un token al azar y lo manda en custom_data; aqui
+-- solo se guarda su sha256. La suscripcion espera en esta tabla hasta que
+-- alguien con sesion de GitHub presente el token (POST /api/checkout/claim)
+-- y entonces pasa a `subscriptions` con su user_id. Sin datos personales:
+-- ni correo ni nombre, solo los identificadores de Paddle.
+create table if not exists pending_subscriptions (
+  paddle_subscription_id text primary key,
+  paddle_customer_id     text not null,
+  claim_hash             text not null,
+  status                 text not null,
+  current_period_end     timestamptz,
+  last_event_occurred_at timestamptz,
+  created_at             timestamptz not null default now(),
+  updated_at             timestamptz not null default now()
+);
+
+create index if not exists pending_subscriptions_claim_hash_idx
+  on pending_subscriptions (claim_hash);
+
 -- ───────────────────────── prompt_copy_stats ─────────────────────────
 create table if not exists prompt_copy_stats (
   prompt_id  text primary key,
@@ -235,5 +256,127 @@ begin
   where event_id = p_event_id;
 
   return true;
+end;
+$$;
+
+-- ───────────────────────── apply_paddle_claim_event ─────────────────────────
+-- Eventos subscription.* SIN user_id pero CON token de reclamo (pago con
+-- correo). Misma idempotencia por event_id y mismo orden por occurred_at que
+-- apply_paddle_subscription_event:
+--   * si la suscripcion ya se reclamo (esta en `subscriptions`), se actualiza ahi;
+--   * si no, se crea o actualiza en `pending_subscriptions`.
+-- El claim_hash se fija al crear la fila y nunca se cambia: un evento
+-- posterior no puede mover la suscripcion a otro token.
+create or replace function apply_paddle_claim_event(
+  p_event_id text,
+  p_event_type text,
+  p_occurred_at timestamptz,
+  p_claim_hash text,
+  p_subscription_id text,
+  p_customer_id text,
+  p_status text,
+  p_current_period_end timestamptz
+)
+returns boolean
+language plpgsql
+as $$
+declare
+  already_processed timestamptz;
+begin
+  if p_subscription_id is null or p_claim_hash is null or p_customer_id is null then
+    raise exception 'claim event % is missing subscription, customer or claim', p_event_id;
+  end if;
+
+  insert into paddle_webhook_events (event_id, event_type, occurred_at)
+  values (p_event_id, p_event_type, p_occurred_at)
+  on conflict (event_id) do nothing;
+
+  select processed_at into already_processed
+  from paddle_webhook_events
+  where event_id = p_event_id
+  for update;
+
+  if already_processed is not null then
+    return false;
+  end if;
+
+  if exists (select 1 from subscriptions where paddle_subscription_id = p_subscription_id) then
+    update subscriptions set
+      status = p_status,
+      current_period_end = p_current_period_end,
+      last_event_occurred_at = p_occurred_at,
+      updated_at = now()
+    where paddle_subscription_id = p_subscription_id
+      and (last_event_occurred_at is null or last_event_occurred_at <= p_occurred_at);
+  else
+    insert into pending_subscriptions (
+      paddle_subscription_id, paddle_customer_id, claim_hash, status,
+      current_period_end, last_event_occurred_at, updated_at
+    ) values (
+      p_subscription_id, p_customer_id, p_claim_hash, p_status,
+      p_current_period_end, p_occurred_at, now()
+    )
+    on conflict (paddle_subscription_id) do update set
+      status = excluded.status,
+      current_period_end = excluded.current_period_end,
+      last_event_occurred_at = excluded.last_event_occurred_at,
+      updated_at = excluded.updated_at
+    where pending_subscriptions.last_event_occurred_at is null
+      or pending_subscriptions.last_event_occurred_at <= excluded.last_event_occurred_at;
+  end if;
+
+  update paddle_webhook_events set processed_at = now() where event_id = p_event_id;
+  return true;
+end;
+$$;
+
+-- ───────────────────────── claim_pending_subscription ─────────────────────────
+-- Liga una suscripcion pagada con correo a la cuenta con sesion. Devuelve:
+--   'linked'     -> se movio a `subscriptions` con este user_id
+--   'not_found'  -> no hay suscripcion con ese token (aun no llega el webhook,
+--                   o el token ya se uso)
+--   'conflict'   -> la cuenta ya tiene OTRA suscripcion activa; no se pisa
+--                   (seria un doble cobro: lo resuelve soporte)
+create or replace function claim_pending_subscription(p_user_id uuid, p_claim_hash text)
+returns text
+language plpgsql
+as $$
+declare
+  pendiente pending_subscriptions%rowtype;
+  actual subscriptions%rowtype;
+begin
+  select * into pendiente from pending_subscriptions
+  where claim_hash = p_claim_hash
+  order by created_at
+  limit 1
+  for update;
+
+  if not found then
+    return 'not_found';
+  end if;
+
+  select * into actual from subscriptions where user_id = p_user_id for update;
+  if found and actual.status = 'active'
+     and actual.paddle_subscription_id <> pendiente.paddle_subscription_id then
+    return 'conflict';
+  end if;
+
+  insert into subscriptions (
+    user_id, paddle_subscription_id, paddle_customer_id, status,
+    current_period_end, last_event_occurred_at, updated_at
+  ) values (
+    p_user_id, pendiente.paddle_subscription_id, pendiente.paddle_customer_id, pendiente.status,
+    pendiente.current_period_end, pendiente.last_event_occurred_at, now()
+  )
+  on conflict (user_id) do update set
+    paddle_subscription_id = excluded.paddle_subscription_id,
+    paddle_customer_id = excluded.paddle_customer_id,
+    status = excluded.status,
+    current_period_end = excluded.current_period_end,
+    last_event_occurred_at = excluded.last_event_occurred_at,
+    updated_at = excluded.updated_at;
+
+  delete from pending_subscriptions where paddle_subscription_id = pendiente.paddle_subscription_id;
+  return 'linked';
 end;
 $$;
