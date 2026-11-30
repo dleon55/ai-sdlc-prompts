@@ -63,6 +63,19 @@ Cuando cambie un prompt, se vuelve a correr el procedimiento; el repo público n
 a mano (el validador rechaza archivos que el generador no produce). Para una versión nueva,
 sube `SKILLS_VERSION` en el generador.
 
+## Skill de entrada y variante para directorios (v1.1.0, 30-nov-2026)
+
+- Además de una skill por fase hay **skills de entrada** escritas a mano (`ENTRADAS` en el
+  generador, cuerpo en `tools/skills_templates/entrada/<lang>.md`). La primera,
+  `sdlc-como-desarrollar-un-sistema` / `sdlc-how-to-build-a-system`, responde «¿cómo desarrollo
+  un sistema para…?» y arma la ruta con las demás skills. No lleva `references/` y, como las
+  demás, sólo enlaza al sitio en su línea final de atribución.
+- `python tools/build_skills.py --sin-precios --out <dir>` genera la misma salida **sin ningún
+  enlace a la página de planes** (la atribución apunta a la portada con
+  `utm_source=chatgpt&utm_medium=plugin`). Es la que se sube al directorio de apps de ChatGPT,
+  que no admite enlazar a páginas de pago. Esa variante no pasa el validador público (que
+  exige el enlace a planes) y **nunca** se copia al repo `ai-sdlc-skills`.
+
 ## Prueba manual
 
 En Claude Code: `/plugin marketplace add dleon55/ai-sdlc-skills`,
