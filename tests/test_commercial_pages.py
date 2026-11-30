@@ -101,3 +101,18 @@ def test_ninguna_pagina_promete_renovar_la_prueba_cada_semana():
     assert "1 semana + 1 renovación" in precios and "1 week + 1 renewal" in precios
     terminos = (raiz / "terminos.html").read_text(encoding="utf-8")
     assert "renovable una sola vez" in terminos and "renewable once" in terminos
+
+
+def test_precios_avisa_el_paso_por_github_antes_de_pagar():
+    """«Suscribirme» exige entrar con GitHub: la página lo dice antes del clic,
+    en los dos idiomas, y el aviso se oculta junto con los botones a quien ya es Pro."""
+    import re
+
+    precios = build.build_precios_page()
+    boton = precios.index('id="px-subscribe-btn"')
+    aviso_es = precios.index('id="px-paso-github"')
+    aviso_en = precios.index('id="px-paso-github-en"')
+    assert boton < aviso_es < aviso_en
+    assert "GitHub" in precios[aviso_es:aviso_en] and "Paddle" in precios[aviso_es:aviso_en]
+    ocultar = re.search(r'\[([^\]]*)\]\.forEach\(function\(id\)\{', precios)
+    assert ocultar and '"px-paso-github"' in ocultar.group(1) and '"px-paso-github-en"' in ocultar.group(1)
