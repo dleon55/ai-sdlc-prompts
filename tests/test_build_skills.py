@@ -55,7 +55,7 @@ def test_dos_plugins_con_una_skill_por_seccion(salida):
     assert [p["name"] for p in mp["plugins"]] == ["ai-sdlc-es", "ai-sdlc-en"]
     for lang in ("es", "en"):
         skills = sorted((salida / "plugins" / f"ai-sdlc-{lang}" / "skills").iterdir())
-        assert len(skills) == len(build_skills.SECCIONES)
+        assert len(skills) == len(build_skills.SECCIONES) + len(build_skills.ENTRADAS)
 
 
 def test_frontmatter_valido_y_nombres_unicos(salida):
@@ -155,4 +155,44 @@ def test_cli_termina_en_cero(tmp_path):
     r = subprocess.run([sys.executable, str(RAIZ / "tools" / "build_skills.py"), "--out", str(tmp_path / "o")],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stderr
-    assert "es: 18 skills, 112 prompts" in r.stdout
+    assert "es: 19 skills, 112 prompts" in r.stdout
+
+
+def test_skill_de_entrada_enlaza_solo_skills_que_existen(salida):
+    """La skill «¿cómo desarrollo un sistema para…?» arma la ruta con las demás:
+    cada skill que nombra debe existir en el mismo plugin (ES y EN)."""
+    for lang in ("es", "en"):
+        slug = build_skills.ENTRADAS["desarrollar-sistema"][lang][0]
+        base = salida / "plugins" / f"ai-sdlc-{lang}" / "skills"
+        texto = (base / slug / "SKILL.md").read_text(encoding="utf-8")
+        nombradas = set(re.findall(r"`(sdlc-[a-z-]+)`", texto))
+        assert len(nombradas) >= 15
+        faltan = {n for n in nombradas if not (base / n / "SKILL.md").is_file()}
+        assert not faltan, f"{lang}: nombra skills que no existen: {faltan}"
+        assert not (base / slug / "references").exists()
+
+
+def test_readme_cuenta_la_skill_de_entrada(salida):
+    readme = (salida / "README.md").read_text(encoding="utf-8")
+    assert "19 skills en español y 19 en inglés" in readme
+    assert "`sdlc-como-desarrollar-un-sistema`" in readme and "`sdlc-how-to-build-a-system`" in readme
+
+
+def test_variante_sin_precios_para_directorios(tmp_path):
+    """El directorio de apps de ChatGPT no admite enlazar a páginas de pago."""
+    out = tmp_path / "dir"
+    build_skills.generar(out, sin_precios=True)
+    plugins = out / "plugins"
+    for f in plugins.rglob("*"):
+        if f.is_file():
+            texto = f.read_text(encoding="utf-8")
+            assert "precios.html" not in texto, f"{f}: enlaza a la página de planes"
+            assert "/pricing" not in texto
+            if f.name in ("SKILL.md", "plugin.json"):  # el texto de un prompt puede citar planes
+                assert "plan Pro" not in texto and "Pro plan" not in texto and "Planes:" not in texto
+    sm = (plugins / "ai-sdlc-es" / "skills" / "sdlc-como-desarrollar-un-sistema" / "SKILL.md").read_text(encoding="utf-8")
+    assert build_skills.SITE_URL_DIRECTORIO in sm and "CC BY 4.0" in sm
+    # La variante normal no cambia: sigue enlazando a planes.
+    normal = tmp_path / "normal"
+    build_skills.generar(normal)
+    assert PRECIOS_UTM in (normal / "plugins" / "ai-sdlc-es" / "skills" / "sdlc-como-desarrollar-un-sistema" / "SKILL.md").read_text(encoding="utf-8")

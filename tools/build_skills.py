@@ -40,13 +40,17 @@ PROMPTS_DIR = RAIZ / "ai_sdlc_pro_prompts"
 INDEX = RAIZ / "prompts-index.json"
 TEMPLATES = Path(__file__).resolve().parent / "skills_templates"
 
-SKILLS_VERSION = "1.0.0"
+SKILLS_VERSION = "1.1.0"
 REPO_PUBLICO = "dleon55/ai-sdlc-skills"
 MARKETPLACE_NAME = "ai-sdlc-skills"
 SITE = "https://prompts.lionsystems.com.mx"
 UTM = "utm_source=github&utm_medium=skills&utm_campaign=ai-sdlc-skills"
 PRECIOS_URL = f"{SITE}/precios.html?{UTM}"
 SITE_URL = f"{SITE}/?{UTM}"
+# Variante para directorios que no admiten enlazar a páginas de pago (directorio
+# de apps de ChatGPT): el enlace de planes se sustituye por la portada.
+UTM_DIRECTORIO = "utm_source=chatgpt&utm_medium=plugin&utm_campaign=ai-sdlc-plugin"
+SITE_URL_DIRECTORIO = f"{SITE}/?{UTM_DIRECTORIO}"
 LANGS = ("es", "en")
 
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -166,6 +170,19 @@ SECCIONES: dict[str, dict[str, tuple[str, str, str]]] = {
     },
 }
 
+# Skills de entrada escritas a mano (no agrupan prompts): slug y etiqueta por
+# idioma; el cuerpo vive en tools/skills_templates/entrada/<lang>.md.
+ENTRADAS: dict[str, dict[str, tuple[str, str, str]]] = {
+    "desarrollar-sistema": {
+        "es": ("sdlc-como-desarrollar-un-sistema",
+               "Punto de entrada: «¿cómo desarrollo un sistema para…?»",
+               "Punto de entrada cuando alguien pregunta «¿cómo desarrollo un sistema para…?» o quiere que la IA lleve un producto o plataforma completa: seguridad, análisis, diseño, desarrollo, pruebas, integración, despliegue, soporte, mantenimiento, monitoreo y actualizaciones. Arma la ruta del ciclo con las demás skills de AI-SDLC."),
+        "en": ("sdlc-how-to-build-a-system",
+               "Entry point: \"how do I build a system for…?\"",
+               "Entry point when someone asks \"how do I build a system for…?\" or wants AI to carry a whole product or platform: security, analysis, design, development, testing, integration, deployment, support, maintenance, monitoring and updates. Builds the lifecycle route with the other AI-SDLC skills."),
+    },
+}
+
 T = {
     "es": {
         "fase": "Fase AI-SDLC",
@@ -190,6 +207,11 @@ T = {
         "ref_footer": ("---\n\n*Fuente: AI-SDLC Pro ({site}), licencia CC BY 4.0. "
                        "Adaptado al formato SKILL.md: se añadió esta nota; el texto del prompt no cambió. "
                        "Versión con proyectos, variables persistentes y resultados por prompt: {precios}*\n"),
+        "atrib_dir": "Adaptado al formato SKILL.md a partir de AI-SDLC — {site} — CC BY 4.0. Más información: {precios}",
+        "ref_footer_dir": ("---\n\n*Fuente: AI-SDLC ({site}), licencia CC BY 4.0. "
+                           "Adaptado al formato SKILL.md: se añadió esta nota; el texto del prompt no cambió. "
+                           "Más información: {precios}*\n"),
+        "plugin_dir": "112 prompts AI-SDLC en español como skills por fase (análisis, diseño, pruebas, revisión, operación, seguridad…). Más información: {precios}",
     },
     "en": {
         "fase": "AI-SDLC phase",
@@ -214,6 +236,11 @@ T = {
         "ref_footer": ("---\n\n*Source: AI-SDLC Pro ({site}), CC BY 4.0 license. "
                        "Adapted to the SKILL.md format: this note was added; the prompt text is unchanged. "
                        "Version with projects, persistent variables and per-prompt results: {precios}*\n"),
+        "atrib_dir": "Adapted to the SKILL.md format from AI-SDLC — {site} — CC BY 4.0. More information: {precios}",
+        "ref_footer_dir": ("---\n\n*Source: AI-SDLC ({site}), CC BY 4.0 license. "
+                           "Adapted to the SKILL.md format: this note was added; the prompt text is unchanged. "
+                           "More information: {precios}*\n"),
+        "plugin_dir": "112 AI-SDLC prompts in English as per-phase skills (analysis, design, testing, review, operations, security…). More information: {precios}",
     },
 }
 
@@ -294,8 +321,11 @@ def descripcion_skill(sec: str, lang: str, titulos: list[str]) -> str:
     return desc
 
 
-def generar(out: Path) -> dict:
+def generar(out: Path, sin_precios: bool = False) -> dict:
+    """Genera el repo de skills. Con `sin_precios`, ningún archivo enlaza a la
+    página de planes (para directorios que no admiten enlaces de pago)."""
     indice = cargar_indice()
+    precios_url = SITE_URL_DIRECTORIO if sin_precios else PRECIOS_URL
     por_seccion: dict[str, list[dict]] = {}
     for p in indice:
         por_seccion.setdefault(p["section"], []).append(p)
@@ -307,13 +337,16 @@ def generar(out: Path) -> dict:
     resumen = {"skills": {}, "references": {}}
 
     for lang in LANGS:
-        t = T[lang]
+        t = dict(T[lang])
+        if sin_precios:
+            # Sin enlace a planes ni oferta de pago: sólo atribución y sitio.
+            t["atrib"], t["ref_footer"] = t["atrib_dir"], t["ref_footer_dir"]
         plugin = f"ai-sdlc-{lang}"
         base = out / "plugins" / plugin
         framework = PROMPTS_DIR / ("00-framework.md" if lang == "es" else "00-framework.en.md")
         if not framework.exists():
             raise ErrorGeneracion(f"falta {framework.name}")
-        footer = t["ref_footer"].format(site=SITE, precios=PRECIOS_URL)
+        footer = t["ref_footer"].format(site=SITE, precios=precios_url)
         n_refs = 0
         for sec in sorted(SECCIONES):
             prompts = sorted(por_seccion.get(sec, []), key=lambda p: p["id"])
@@ -370,21 +403,40 @@ def generar(out: Path) -> dict:
                 f"{t['como']}\n\n{pasos}\n\n"
                 f"{t['prompts']}\n\n" + "\n\n".join(bloques) + "\n\n"
                 "---\n\n"
-                f"{t['atrib'].format(site=SITE, precios=PRECIOS_URL)}\n"
+                f"{t['atrib'].format(site=SITE, precios=precios_url)}\n"
             )
             (sdir / "SKILL.md").write_text(skill_md, encoding="utf-8")
+            resumen["skills"].setdefault(lang, []).append(slug)
+
+        for clave in sorted(ENTRADAS):
+            slug, _label, desc = ENTRADAS[clave][lang]
+            if len(desc) > DESC_MAX:
+                raise ErrorGeneracion(f"{slug}: description de {len(desc)} > {DESC_MAX}")
+            cuerpo = (TEMPLATES / "entrada" / f"{lang}.md").read_text(encoding="utf-8").rstrip("\n")
+            sdir = base / "skills" / slug
+            sdir.mkdir(parents=True)
+            (sdir / "SKILL.md").write_text(
+                "---\n"
+                f"name: {slug}\n"
+                f"description: {_yaml_str(desc)}\n"
+                "license: CC-BY-4.0\n"
+                "---\n\n"
+                f"{cuerpo}\n\n"
+                "---\n\n"
+                f"{t['atrib'].format(site=SITE, precios=precios_url)}\n",
+                encoding="utf-8")
             resumen["skills"].setdefault(lang, []).append(slug)
         resumen["references"][lang] = n_refs
 
         plugin_json = {
             "name": plugin,
             "version": SKILLS_VERSION,
-            "description": (
+            "description": t["plugin_dir"].format(precios=precios_url) if sin_precios else (
                 "112 prompts AI-SDLC en español como skills por fase (análisis, diseño, pruebas, revisión, operación, seguridad…). "
-                f"Proyectos y variables persistentes en el plan Pro: {PRECIOS_URL}"
+                f"Proyectos y variables persistentes en el plan Pro: {precios_url}"
                 if lang == "es" else
                 "112 AI-SDLC prompts in English as per-phase skills (analysis, design, testing, review, operations, security…). "
-                f"Projects and persistent variables in the Pro plan: {PRECIOS_URL}"
+                f"Projects and persistent variables in the Pro plan: {precios_url}"
             ),
             "author": {"name": "Lion Systems", "url": SITE},
             "homepage": SITE_URL,
@@ -417,17 +469,18 @@ def generar(out: Path) -> dict:
     _json(out / ".claude-plugin" / "marketplace.json", marketplace)
 
     tabla = {lang: "\n".join(
-        f"| `{SECCIONES[s][lang][0]}` | {SECCIONES[s][lang][1]} | {len(por_seccion[s])} |"
-        for s in sorted(SECCIONES)) for lang in LANGS}
+        [f"| `{ENTRADAS[e][lang][0]}` | {ENTRADAS[e][lang][1]} | — |" for e in sorted(ENTRADAS)]
+        + [f"| `{SECCIONES[s][lang][0]}` | {SECCIONES[s][lang][1]} | {len(por_seccion[s])} |"
+           for s in sorted(SECCIONES)]) for lang in LANGS}
     reemplazos = {
         "{{VERSION}}": SKILLS_VERSION,
         "{{REPO}}": REPO_PUBLICO,
         "{{MARKETPLACE}}": MARKETPLACE_NAME,
         "{{SITE}}": SITE,
         "{{SITE_URL}}": SITE_URL,
-        "{{PRECIOS_URL}}": PRECIOS_URL,
+        "{{PRECIOS_URL}}": precios_url,
         "{{TOTAL}}": str(len(indice)),
-        "{{N_SKILLS}}": str(len(SECCIONES)),
+        "{{N_SKILLS}}": str(len(SECCIONES) + len(ENTRADAS)),
         "{{TABLA_ES}}": tabla["es"],
         "{{TABLA_EN}}": tabla["en"],
     }
@@ -455,9 +508,11 @@ def _json(path: Path, obj) -> None:
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", default=str(RAIZ / "dist" / "skills"))
+    ap.add_argument("--sin-precios", action="store_true",
+                    help="sin enlaces a la página de planes (directorio de apps de ChatGPT)")
     a = ap.parse_args(argv)
     try:
-        r = generar(Path(a.out))
+        r = generar(Path(a.out), sin_precios=a.sin_precios)
     except ErrorGeneracion as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
