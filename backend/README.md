@@ -19,6 +19,7 @@ No requiere paso de build: corre con el *type stripping* nativo de Node
 | `GET/POST/PUT /api/projects` · `DELETE /api/projects/:id` | sí | Proyectos del usuario |
 | `GET/PUT /api/project-prompt-state` | sí | Progreso por proyecto y prompt |
 | `POST /api/prompt-stats/track` | — | Contador de copias |
+| `POST /api/mcp/ping` | — | Conteo anónimo del servidor MCP: `{v, os, id}`, siempre 204. Ver `src/usoMcp.ts` y «Uso del servidor MCP» abajo |
 | `GET /api/founding/spots-left` | — | Plazas del programa Fundador |
 | `POST /api/webhooks/paddle` | firma HMAC | Eventos de suscripción de Paddle |
 | `GET /api/health` | — | Salud |
@@ -34,6 +35,61 @@ No requiere paso de build: corre con el *type stripping* nativo de Node
 - `.env` (root, 600) con `NODE_ENV=production`, `PUBLIC_BASE_URL` y
   `FRONTEND_URL` en HTTPS, la OAuth App de producción y el secreto de la
   notificación de Paddle. Ver `.env.example`.
+
+## Uso del servidor MCP
+
+El paquete npm `ai-sdlc-prompts-mcp` (repo `dleon55/ai-sdlc-mcp`, desde la
+1.1.0) manda como máximo un ping al día por instalación a
+`https://prompts.lionsystems.com.mx/api/mcp/ping` con su versión, el sistema
+operativo y un UUID aleatorio de la instalación. Aquí se guarda solo:
+
+- `mcp_uso_dia (dia, version, so, n)`: pings por día de México ≈
+  instalaciones activas ese día.
+- `mcp_instalaciones (id_hash, primer_dia, ultimo_dia, dias, version, so)`:
+  el SHA-256 del id (nunca el id en claro), para contar instalaciones
+  distintas y cuántas vuelven otro día. El hash no anonimiza frente a quien
+  tiene el id: con él se calcula el hash y se encuentra su fila. Las
+  instalaciones vistas un solo día se borran a los 30 días
+  (`SQL_PURGAR_EFIMERAS`, después de cada ping).
+
+nginx no registra esa ruta (`access_log off` y `error_log /dev/null` en
+`nginx_prompts.conf`, para que tampoco quede la IP en los avisos de
+`limiting requests` ni en los errores de upstream), así que no queda IP en
+ningún lado. Lo inválido (incluida una versión que no sea `1.x.y`) se
+descarta y la respuesta es 204 igual; si la base falla también es 204 y el
+log del backend guarda solo el código de error de Postgres.
+
+Consultas útiles:
+
+```sql
+-- Instalaciones activas por día (últimos 30)
+select dia, sum(n) as activas from mcp_uso_dia
+where dia > current_date - 30 group by dia order by dia;
+
+-- ¿Personas o bots? Distintas en 30 días y cuántas se vieron en 2+ días
+select count(*) as distintas,
+       count(*) filter (where dias >= 2) as recurrentes
+from mcp_instalaciones where ultimo_dia > current_date - 30;
+```
+
+Cualquiera puede mandar ids inventados; nginx lo acota con una zona propia
+para esta ruta (`ai_sdlc_mcp_ping`: 1 petición por minuto por IP, ráfaga de 5),
+pero la cifra es un indicador, no una auditoría. El número que importa es
+`recurrentes`: inflarlo exige volver a mandar el mismo id en días distintos.
+
+### Desplegarlo (paso de David)
+
+1. Fusionar este PR en `main`.
+2. En la VM: actualizar `/opt/ai-sdlc-backend/app` al `main` nuevo, correr
+   `npm run migrate` (crea las dos tablas; idempotente) y
+   `sudo systemctl restart ai-sdlc-api`.
+3. Aplicar `nginx_prompts.conf` (el deploy lo hace con
+   `scripts/aplicar-nginx.sh`; valida con `nginx -t` antes de recargar).
+4. Comprobar: `curl -s -o /dev/null -w '%{http_code}' -X POST -H 'content-type: application/json' -d '{}' https://prompts.lionsystems.com.mx/api/mcp/ping`
+   debe dar `204`.
+5. Hasta que esto esté desplegado, el servidor MCP 1.1.0 recibe 404 y lo
+   ignora en silencio: se puede publicar en cualquier orden, pero los conteos
+   empiezan cuando el receptor exista.
 
 ## Levantarlo en local
 
