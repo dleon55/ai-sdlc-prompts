@@ -23,6 +23,18 @@ def test_nginx_publica_el_backend_por_loopback_con_limite():
     assert re.search(r"^limit_req_zone \$binary_remote_addr zone=ai_sdlc_api:", NGINX, re.M)
 
 
+def test_el_ping_del_mcp_no_deja_la_ip_en_el_log_de_nginx():
+    """El README de ai-sdlc-prompts-mcp promete que del conteo anónimo no se
+    guarda la IP: la única copia posible es el access_log de nginx."""
+    m = re.search(r"location = /api/mcp/ping \{(.*?)\n    \}", NGINX, re.S)
+    assert m, "falta location = /api/mcp/ping en nginx_prompts.conf"
+    cuerpo = m.group(1)
+    assert "access_log off;" in cuerpo
+    assert "proxy_pass http://127.0.0.1:8787;" in cuerpo
+    assert "limit_req zone=ai_sdlc_api" in cuerpo
+    assert "X-Forwarded-For" not in cuerpo, "el backend no necesita la IP para contar"
+
+
 def test_el_sitio_no_usa_ningun_sdk_ni_rpc_de_supabase():
     assert "supabase" not in BUILD.lower()
     assert ".rpc(" not in BUILD

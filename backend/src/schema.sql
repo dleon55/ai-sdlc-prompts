@@ -128,6 +128,27 @@ create table if not exists embudo_eventos_dia (
   primary key (dia, evento, plan, fuente)
 );
 
+-- ───────────────────────── uso del servidor MCP ─────────────────────────
+-- POST /api/mcp/ping (ver src/usoMcp.ts). Sin IP, usuario ni user-agent.
+-- mcp_instalaciones guarda sha256 del id aleatorio de cada instalacion,
+-- nunca el id: sirve para contar instalaciones distintas y cuantas vuelven.
+create table if not exists mcp_uso_dia (
+  dia      date not null,
+  version  text not null,
+  so       text not null,
+  n        int  not null default 0,
+  primary key (dia, version, so)
+);
+
+create table if not exists mcp_instalaciones (
+  id_hash     text primary key,
+  primer_dia  date not null,
+  ultimo_dia  date not null,
+  dias        int  not null default 1,
+  version     text not null,
+  so          text not null
+);
+
 -- ───────────────────────── apply_paddle_subscription_event ─────────────────────────
 -- La unica via de invocacion es el propio backend
 -- (backend/src/routes/webhooks/paddle.ts), con su propia conexion de base

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { pool } from "../db.ts";
 import { asincrono } from "../asincrono.ts";
 import { validarEvento } from "../eventos.ts";
+import { SQL_REGISTRAR_PING, validarPingMcp } from "../usoMcp.ts";
 
 // Rutas sin autenticacion. Ninguna de las dos expone datos de usuarios
 // individuales.
@@ -40,6 +41,16 @@ publicRouter.post("/eventos", asincrono(async (req, res) => {
        on conflict (dia, evento, plan, fuente) do update set n = embudo_eventos_dia.n + 1`,
       [ev.evento, ev.plan, ev.fuente],
     );
+  }
+  res.status(204).end();
+}));
+
+// Contador anonimo de uso del servidor MCP (ver src/usoMcp.ts). Siempre
+// 204: el cliente no espera la respuesta y nunca debe enterarse de errores.
+publicRouter.post("/mcp/ping", asincrono(async (req, res) => {
+  const ping = validarPingMcp(req.body);
+  if (ping) {
+    await pool.query(SQL_REGISTRAR_PING, [ping.version, ping.so, ping.idHash]);
   }
   res.status(204).end();
 }));
