@@ -30,8 +30,14 @@ def test_el_ping_del_mcp_no_deja_la_ip_en_el_log_de_nginx():
     assert m, "falta location = /api/mcp/ping en nginx_prompts.conf"
     cuerpo = m.group(1)
     assert "access_log off;" in cuerpo
+    # error_log hereda del server: sin esto, "limiting requests" y los errores
+    # de upstream dejan "client: <IP>" en prompts.error.log.
+    assert re.search(r"^\s*error_log /dev/null;", cuerpo, re.M)
     assert "proxy_pass http://127.0.0.1:8787;" in cuerpo
-    assert "limit_req zone=ai_sdlc_api" in cuerpo
+    # Zona propia y estricta, no la general de /api/ (10r/s).
+    assert re.search(r"limit_req zone=ai_sdlc_mcp_ping burst=\d nodelay;", cuerpo)
+    zona = re.search(r"^limit_req_zone \$binary_remote_addr zone=ai_sdlc_mcp_ping:\S+ rate=(\d+)r/m;", NGINX, re.M)
+    assert zona and int(zona.group(1)) <= 1
     assert "X-Forwarded-For" not in cuerpo, "el backend no necesita la IP para contar"
 
 

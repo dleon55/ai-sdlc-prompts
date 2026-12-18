@@ -46,11 +46,18 @@ operativo y un UUID aleatorio de la instalación. Aquí se guarda solo:
 - `mcp_uso_dia (dia, version, so, n)`: pings por día de México ≈
   instalaciones activas ese día.
 - `mcp_instalaciones (id_hash, primer_dia, ultimo_dia, dias, version, so)`:
-  el SHA-256 del id (nunca el id), para contar instalaciones distintas y
-  cuántas vuelven otro día.
+  el SHA-256 del id (nunca el id en claro), para contar instalaciones
+  distintas y cuántas vuelven otro día. El hash no anonimiza frente a quien
+  tiene el id: con él se calcula el hash y se encuentra su fila. Las
+  instalaciones vistas un solo día se borran a los 30 días
+  (`SQL_PURGAR_EFIMERAS`, después de cada ping).
 
-nginx no registra esa ruta (`access_log off` en `nginx_prompts.conf`), así que
-no queda IP en ningún lado. Lo inválido se descarta y responde 204 igual.
+nginx no registra esa ruta (`access_log off` y `error_log /dev/null` en
+`nginx_prompts.conf`, para que tampoco quede la IP en los avisos de
+`limiting requests` ni en los errores de upstream), así que no queda IP en
+ningún lado. Lo inválido (incluida una versión que no sea `1.x.y`) se
+descarta y la respuesta es 204 igual; si la base falla también es 204 y el
+log del backend guarda solo el código de error de Postgres.
 
 Consultas útiles:
 
@@ -65,7 +72,8 @@ select count(*) as distintas,
 from mcp_instalaciones where ultimo_dia > current_date - 30;
 ```
 
-Cualquiera puede mandar ids inventados; el límite por IP de nginx lo acota,
+Cualquiera puede mandar ids inventados; nginx lo acota con una zona propia
+para esta ruta (`ai_sdlc_mcp_ping`: 1 petición por minuto por IP, ráfaga de 5),
 pero la cifra es un indicador, no una auditoría. El número que importa es
 `recurrentes`: inflarlo exige volver a mandar el mismo id en días distintos.
 

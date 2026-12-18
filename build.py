@@ -6510,8 +6510,14 @@ LEGAL_ENTITY = {
     ),
     # Se actualiza a mano cuando cambie el contenido legal, no en cada
     # build: una fecha que se mueve sola no significa nada para nadie.
-    "actualizado": "18 de diciembre de 2026",
-    "actualizado_en": "December 18, 2026",
+    # "actualizado" es la de terminos y reembolsos; el aviso de privacidad
+    # lleva la suya, para que un cambio solo del aviso (el contador del
+    # servidor MCP, 18-dic-2026) no mueva la fecha de documentos que no
+    # cambiaron.
+    "actualizado": "14 de noviembre de 2026",
+    "actualizado_en": "November 14, 2026",
+    "actualizado_privacidad": "18 de diciembre de 2026",
+    "actualizado_privacidad_en": "December 18, 2026",
 }
 
 # Alias derivados del dict: siguen siendo el nombre que usan las paginas y
@@ -6522,6 +6528,7 @@ LEGAL_ENTITY_NAME_ES = LEGAL_ENTITY["responsable"]
 LEGAL_ENTITY_NAME_EN = LEGAL_ENTITY["responsable_en"]
 LEGAL_LAST_UPDATED_ES = LEGAL_ENTITY["actualizado"]
 LEGAL_LAST_UPDATED_EN = LEGAL_ENTITY["actualizado_en"]
+LEGAL_PRIVACY_UPDATED = (LEGAL_ENTITY["actualizado_privacidad"], LEGAL_ENTITY["actualizado_privacidad_en"])
 
 # Excepcion de precio del Programa Fundador, con el mismo alcance que el
 # banner de /precios.html: precio congelado mientras la suscripcion siga
@@ -6613,6 +6620,9 @@ LEGAL_OUTPUT_FILES = {
 
 
 def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actualizado=True):
+    # actualizado: True = fecha general de LEGAL_ENTITY; (es, en) = fecha
+    # propia del documento; False = sin fecha.
+    fecha_es, fecha_en = actualizado if isinstance(actualizado, tuple) else (LEGAL_LAST_UPDATED_ES, LEGAL_LAST_UPDATED_EN)
     """Envuelve el contenido de una página legal en el mismo shell visual
     que precios.html: detección de idioma síncrona en <head> (evita el
     parpadeo de idioma), tokens de color compartidos, botón de idioma y
@@ -6692,8 +6702,8 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actual
         '  <h1><span class="fw-lang-es">' + h1_es + '</span>'
         '<span class="fw-lang-en">' + h1_en + '</span></h1>\n'
         + ('  <p class="lg-updated">'
-           '<span class="fw-lang-es">Última actualización: ' + LEGAL_LAST_UPDATED_ES + '</span>'
-           '<span class="fw-lang-en">Last updated: ' + LEGAL_LAST_UPDATED_EN + '</span></p>\n'
+           '<span class="fw-lang-es">Última actualización: ' + fecha_es + '</span>'
+           '<span class="fw-lang-en">Last updated: ' + fecha_en + '</span></p>\n'
            if actualizado else '')
         + body_html +
         '  <nav class="lg-nav">\n'
@@ -7289,6 +7299,7 @@ def build_privacidad_page():
         + ', '.join(e['nombre'] for e in LEGAL_ENTITY['encargados']) + ') y cómo ejercer tus derechos ARCO.',
         'Aviso de privacidad', 'Privacy Notice',
         body,
+        actualizado=LEGAL_PRIVACY_UPDATED,
     )
 
 

@@ -64,7 +64,8 @@ def test_legal_entity_is_the_single_source_of_identity():
     assert e["correo_privacidad"] == "soporte@lionsystems.com.mx"
     assert e["correo_privacidad"] == e["correo_soporte"]
     assert e["correo_soporte"] == "soporte@lionsystems.com.mx"
-    assert e["actualizado"] == "18 de diciembre de 2026"
+    assert e["actualizado"] == "14 de noviembre de 2026"
+    assert e["actualizado_privacidad"] == "18 de diciembre de 2026"
     nombres = [x["nombre"] for x in e["encargados"]]
     for encargado in ("Paddle", "GitHub", "Google Analytics", "Google Cloud"):
         assert encargado in nombres
@@ -98,8 +99,12 @@ def test_legal_pages_render_responsable_processors_and_date():
         assert e["responsable_en"] in html
     for slug in ("terminos", "privacidad", "reembolsos"):
         html = paginas[slug]
-        assert "Última actualización: " + e["actualizado"] in html
-        assert "Last updated: " + e["actualizado_en"] in html
+        # El aviso de privacidad tiene su propia fecha: cambiarlo no mueve la
+        # de terminos y reembolsos.
+        es, en = ((e["actualizado_privacidad"], e["actualizado_privacidad_en"]) if slug == "privacidad"
+                  else (e["actualizado"], e["actualizado_en"]))
+        assert "Última actualización: " + es in html
+        assert "Last updated: " + en in html
         for prohibido in ("S.A. de C.V.", "Mina 210", "PENDIENTE", "[PENDIENTE"):
             assert prohibido not in html, f"{slug}: publica {prohibido!r}"
 
