@@ -2,6 +2,7 @@ import { Router } from "express";
 import { pool } from "../db.ts";
 import { asincrono } from "../asincrono.ts";
 import { validarEvento } from "../eventos.ts";
+import { registrarPingMcp } from "../usoMcp.ts";
 
 // Rutas sin autenticacion. Ninguna de las dos expone datos de usuarios
 // individuales.
@@ -41,6 +42,13 @@ publicRouter.post("/eventos", asincrono(async (req, res) => {
       [ev.evento, ev.plan, ev.fuente],
     );
   }
+  res.status(204).end();
+}));
+
+// Contador anonimo de uso del servidor MCP (ver src/usoMcp.ts). Siempre
+// 204, tambien si la base falla: registrarPingMcp no lanza.
+publicRouter.post("/mcp/ping", asincrono(async (req, res) => {
+  await registrarPingMcp(pool, req.body);
   res.status(204).end();
 }));
 

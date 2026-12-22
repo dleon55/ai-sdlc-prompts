@@ -23,6 +23,24 @@ def test_nginx_publica_el_backend_por_loopback_con_limite():
     assert re.search(r"^limit_req_zone \$binary_remote_addr zone=ai_sdlc_api:", NGINX, re.M)
 
 
+def test_el_ping_del_mcp_no_deja_la_ip_en_el_log_de_nginx():
+    """El README de ai-sdlc-prompts-mcp promete que del conteo anónimo no se
+    guarda la IP: la única copia posible es el access_log de nginx."""
+    m = re.search(r"location = /api/mcp/ping \{(.*?)\n    \}", NGINX, re.S)
+    assert m, "falta location = /api/mcp/ping en nginx_prompts.conf"
+    cuerpo = m.group(1)
+    assert "access_log off;" in cuerpo
+    # error_log hereda del server: sin esto, "limiting requests" y los errores
+    # de upstream dejan "client: <IP>" en prompts.error.log.
+    assert re.search(r"^\s*error_log /dev/null;", cuerpo, re.M)
+    assert "proxy_pass http://127.0.0.1:8787;" in cuerpo
+    # Zona propia y estricta, no la general de /api/ (10r/s).
+    assert re.search(r"limit_req zone=ai_sdlc_mcp_ping burst=\d nodelay;", cuerpo)
+    zona = re.search(r"^limit_req_zone \$binary_remote_addr zone=ai_sdlc_mcp_ping:\S+ rate=(\d+)r/m;", NGINX, re.M)
+    assert zona and int(zona.group(1)) <= 1
+    assert "X-Forwarded-For" not in cuerpo, "el backend no necesita la IP para contar"
+
+
 def test_el_sitio_no_usa_ningun_sdk_ni_rpc_de_supabase():
     assert "supabase" not in BUILD.lower()
     assert ".rpc(" not in BUILD
