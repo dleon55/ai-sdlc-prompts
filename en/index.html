@@ -1392,7 +1392,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
   letter-spacing: .04em; background: rgba(34,197,94,.16); color: #22c55e;
   border: 1px solid rgba(34,197,94,.35); vertical-align: middle;
 }
-.landing-footer-legal { display: flex; flex-wrap: wrap; gap: 1rem; }
+.landing-footer-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .cross-notice {
   border-top: 1px solid var(--bdr); padding: .55rem 2rem;
   display: flex; align-items: center; justify-content: center; gap: .75rem;
@@ -1408,6 +1408,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
 .cross-notice-close:hover { color: var(--tx1, #fff); }
 .landing-footer-legal a { color: var(--tx3); text-decoration: none; }
 .landing-footer-legal a:hover { color: var(--tx2); text-decoration: underline; }
+.landing-footer-legal .wa-link { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ══════════════  BOTTOM RIGHT FLOATING CONTROLS  ══════════════ */
 .bottom-right-floats {
@@ -1595,6 +1596,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
       <a href="/privacidad.html">Privacy</a>
       <a href="/reembolsos.html">Refunds</a>
       <a href="/precios.html">Pricing</a>
+      <a class="wa-link" href="https://wa.me/525665096190?text=Hi%2C%20I%20have%20a%20question%20about%20AI-SDLC%20Pro%2C%20the%20prompt%20library" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'landing_footer'});">Questions on WhatsApp</a>
     </span>
     <a class="landing-cta-secondary" style="font-size:.72rem;padding:.25rem .75rem;" href="https://lionsystems.com.mx/?utm_source=ai-sdlc-pro&amp;utm_medium=cta&amp;utm_product=ai-sdlc-pro" target="_blank" rel="noopener">lionsystems.com.mx ↗</a>
   </footer>

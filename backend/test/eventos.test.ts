@@ -10,6 +10,14 @@ test("acepta un evento permitido con plan y fuente validos", () => {
   });
 });
 
+test("cuenta el clic al WhatsApp de ventas", () => {
+  assert.deepEqual(validarEvento({ e: "whatsapp_click", plan: "pro", src: "pricing_footer" }), {
+    evento: "whatsapp_click",
+    plan: "pro",
+    fuente: "pricing_footer",
+  });
+});
+
 test("descarta eventos fuera de la lista y cuerpos que no son objeto", () => {
   assert.equal(validarEvento({ e: "cualquier_cosa" }), null);
   assert.equal(validarEvento({ e: "" }), null);

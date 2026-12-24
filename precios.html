@@ -44,6 +44,9 @@ h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;}
 .px-founder{border-color:rgba(245,158,11,.45);}
 .px-founder p{color:var(--tx2);margin:0;}
 .px-founder strong{color:var(--warn);}
+.px-foot a,.wa-link{color:#a5b4fc;}
+.px-help{margin-top:1rem;color:var(--tx2);font-size:.9rem;}
+.wa-link{display:inline-flex;align-items:center;min-height:44px;}
 </style>
 </head>
 <body>
@@ -94,6 +97,8 @@ h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;}
     <p id="px-paso-github-en" class="px-foot fw-lang-en"><strong>How payment works:</strong> you first sign in with your GitHub account (so Pro is tied to your account; no new password) and Paddle’s secure checkout opens right after. If you are already signed in, checkout opens directly.</p>
     <p class="px-foot fw-lang-es">La suscripción se renueva mensualmente hasta que la canceles. Puedes cancelarla desde el enlace de gestión incluido en el recibo de Paddle o solicitándola a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Consulta <a href="/terminos.html" onclick="pxTrack('legal_policy_opened',{policy:'terms'});">términos</a>, <a href="/privacidad.html" onclick="pxTrack('legal_policy_opened',{policy:'privacy'});">privacidad</a> y <a href="/reembolsos.html" onclick="pxTrack('legal_policy_opened',{policy:'refunds'});">reembolsos</a> antes de pagar.</p>
     <p class="px-foot fw-lang-en">The subscription renews monthly until you cancel it. You can cancel through the management link in your Paddle receipt or by requesting it at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Review the <a href="/terminos.html" onclick="pxTrack('legal_policy_opened',{policy:'terms'});">terms</a>, <a href="/privacidad.html" onclick="pxTrack('legal_policy_opened',{policy:'privacy'});">privacy notice</a>, and <a href="/reembolsos.html" onclick="pxTrack('legal_policy_opened',{policy:'refunds'});">refund policy</a> before paying.</p>
+    <p class="px-help fw-lang-es">¿Dudas sobre el plan Pro? <a class="wa-link" href="https://wa.me/525665096190?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20plan%20Pro%20de%20AI-SDLC" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing'});">Escríbenos por WhatsApp</a></p>
+    <p class="px-help fw-lang-en">Questions about the Pro plan? <a class="wa-link" href="https://wa.me/525665096190?text=Hi%2C%20I%20have%20a%20question%20about%20the%20AI-SDLC%20Pro%20plan" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing'});">Message us on WhatsApp</a></p>
     <p id="px-sub-status" class="px-foot" style="margin-top:.75rem;"></p>
   </div>
   <div class="px-card">
@@ -104,8 +109,8 @@ h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;}
   </div>
   <a class="px-cta fw-lang-es" href="/">Volver a la biblioteca de prompts</a>
   <a class="px-cta fw-lang-en" href="/">Back to the prompt library</a>
-  <p class="px-foot fw-lang-es">¿Dudas o feedback? Escríbenos a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>.</p>
-  <p class="px-foot fw-lang-en">Questions or feedback? Email us at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>.</p>
+  <p class="px-foot fw-lang-es">¿Dudas o feedback? Escríbenos a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> o por <a class="wa-link" href="https://wa.me/525665096190?text=Hola%2C%20tengo%20una%20duda%20sobre%20AI-SDLC%20Pro%2C%20la%20biblioteca%20de%20prompts" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing_footer'});">WhatsApp al +52 56 6509 6190</a>.</p>
+  <p class="px-foot fw-lang-en">Questions or feedback? Email us at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> or message us on <a class="wa-link" href="https://wa.me/525665096190?text=Hi%2C%20I%20have%20a%20question%20about%20AI-SDLC%20Pro%2C%20the%20prompt%20library" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing_footer'});">WhatsApp at +52 56 6509 6190</a>.</p>
 </main>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F"></script>

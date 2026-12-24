@@ -8,6 +8,7 @@ import json
 import html as html_module
 import os
 import sys
+from urllib.parse import quote
 from pathlib import Path
 from collections import defaultdict
 
@@ -52,6 +53,41 @@ LIONSYSTEMS_AUDIT_CTA_URL = (
     "https://www.lionsystems.com.mx/contactus?subject=ai-sdlc-pro-product-auditoria&amp;"
     + LIONSYSTEMS_CTA_UTM
 )
+
+
+# WhatsApp de ventas de Lion Systems: unico lugar que define el numero. Es la
+# ayuda para quien duda antes de comprar; no sustituye al pago en linea.
+WHATSAPP_VENTAS_NUMERO = "525665096190"
+WHATSAPP_VENTAS_VISIBLE = "+52 56 6509 6190"
+
+# Mensaje con que se abre el chat. Dice en lenguaje natural de que producto
+# viene la persona; sin datos personales ni codigos.
+WHATSAPP_MENSAJES = {
+    "plan": {
+        "es": "Hola, tengo una duda sobre el plan Pro de AI-SDLC",
+        "en": "Hi, I have a question about the AI-SDLC Pro plan",
+    },
+    "equipo": {
+        "es": "Hola, tengo una duda sobre AI-SDLC Pro para mi equipo",
+        "en": "Hi, I have a question about AI-SDLC Pro for my team",
+    },
+    "general": {
+        "es": "Hola, tengo una duda sobre AI-SDLC Pro, la biblioteca de prompts",
+        "en": "Hi, I have a question about AI-SDLC Pro, the prompt library",
+    },
+}
+
+
+def whatsapp_link(tema, lang, texto, source=None, clase=""):
+    """Enlace al WhatsApp de ventas con el mensaje de `tema` en `lang`.
+
+    `source` cuenta el clic (whatsapp_click) en las paginas que cargan gtag;
+    las legales y equipos.html no miden nada y no lo pasan.
+    """
+    url = f"https://wa.me/{WHATSAPP_VENTAS_NUMERO}?text=" + quote(WHATSAPP_MENSAJES[tema][lang], safe="")
+    clases = ("wa-link " + clase).strip()
+    onclick = f' onclick="{plan_cta_onclick("whatsapp_click", "pro", source)}"' if source else ""
+    return f'<a class="{clases}" href="{url}" target="_blank" rel="noopener"{onclick}>{texto}</a>'
 
 
 def lionsystems_audit_cta_url(source):
@@ -2344,7 +2380,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
   letter-spacing: .04em; background: rgba(34,197,94,.16); color: #22c55e;
   border: 1px solid rgba(34,197,94,.35); vertical-align: middle;
 }
-.landing-footer-legal { display: flex; flex-wrap: wrap; gap: 1rem; }
+.landing-footer-legal { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
 .cross-notice {
   border-top: 1px solid var(--bdr); padding: .55rem 2rem;
   display: flex; align-items: center; justify-content: center; gap: .75rem;
@@ -2360,6 +2396,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
 .cross-notice-close:hover { color: var(--tx1, #fff); }
 .landing-footer-legal a { color: var(--tx3); text-decoration: none; }
 .landing-footer-legal a:hover { color: var(--tx2); text-decoration: underline; }
+.landing-footer-legal .wa-link { display: inline-flex; align-items: center; min-height: 44px; }
 
 /* ══════════════  BOTTOM RIGHT FLOATING CONTROLS  ══════════════ */
 .bottom-right-floats {
@@ -5896,6 +5933,7 @@ def get_landing_html(n, lang='es'):
         f'      <a href="/privacidad.html">{ls["footer_privacy"]}</a>\n'
         f'      <a href="/reembolsos.html">{ls["footer_refunds"]}</a>\n'
         f'      <a href="/precios.html">{ls["footer_pricing"]}</a>\n'
+        f'      {whatsapp_link("general", lang, ls["footer_whatsapp"], source="landing_footer")}\n'
         f'    </span>\n'
         f'    <a class="landing-cta-secondary" style="font-size:.72rem;padding:.25rem .75rem;" href="{LIONSYSTEMS_HOME_CTA_URL}" target="_blank" rel="noopener">lionsystems.com.mx \u2197</a>\n'
         f'  </footer>\n'
@@ -6115,6 +6153,9 @@ def build_precios_page():
         '.px-founder{border-color:rgba(245,158,11,.45);}\n'
         '.px-founder p{color:var(--tx2);margin:0;}\n'
         '.px-founder strong{color:var(--warn);}\n'
+        '.px-foot a,.wa-link{color:#a5b4fc;}\n'
+        '.px-help{margin-top:1rem;color:var(--tx2);font-size:.9rem;}\n'
+        '.wa-link{display:inline-flex;align-items:center;min-height:44px;}\n'
         '</style>\n</head>\n<body>\n'
         '<header>\n'
         '  <a class="px-logo" href="/">AI-SDLC Pro</a>\n'
@@ -6201,6 +6242,8 @@ def build_precios_page():
         'If you are already signed in, checkout opens directly.</p>\n'
         '    <p class="px-foot fw-lang-es">' + _renueva_es + ' Puedes cancelarla desde el enlace de gestión incluido en el recibo de Paddle o solicitándola a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Consulta <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">términos</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacidad</a> y <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">reembolsos</a> antes de pagar.</p>\n'
         '    <p class="px-foot fw-lang-en">' + _renueva_en + ' You can cancel through the management link in your Paddle receipt or by requesting it at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Review the <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">terms</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacy notice</a>, and <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">refund policy</a> before paying.</p>\n'
+        '    <p class="px-help fw-lang-es">¿Dudas sobre el plan Pro? ' + whatsapp_link("plan", "es", "Escríbenos por WhatsApp", source="pricing") + '</p>\n'
+        '    <p class="px-help fw-lang-en">Questions about the Pro plan? ' + whatsapp_link("plan", "en", "Message us on WhatsApp", source="pricing") + '</p>\n'
         '    <p id="px-sub-status" class="px-foot" style="margin-top:.75rem;"></p>\n'
         '  </div>\n'
         '  <div class="px-card">\n'
@@ -6211,8 +6254,8 @@ def build_precios_page():
         '  </div>\n'
         '  <a class="px-cta fw-lang-es" href="/">Volver a la biblioteca de prompts</a>\n'
         '  <a class="px-cta fw-lang-en" href="/">Back to the prompt library</a>\n'
-        '  <p class="px-foot fw-lang-es">¿Dudas o feedback? Escríbenos a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>.</p>\n'
-        '  <p class="px-foot fw-lang-en">Questions or feedback? Email us at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>.</p>\n'
+        '  <p class="px-foot fw-lang-es">¿Dudas o feedback? Escríbenos a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> o por ' + whatsapp_link("general", "es", "WhatsApp al " + WHATSAPP_VENTAS_VISIBLE, source="pricing_footer") + '.</p>\n'
+        '  <p class="px-foot fw-lang-en">Questions or feedback? Email us at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> or message us on ' + whatsapp_link("general", "en", "WhatsApp at " + WHATSAPP_VENTAS_VISIBLE, source="pricing_footer") + '.</p>\n'
         '</main>\n'
         '<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>\n'
         '<script async src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F"></script>\n'
@@ -6619,7 +6662,7 @@ LEGAL_OUTPUT_FILES = {
 }
 
 
-def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actualizado=True):
+def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actualizado=True, whatsapp_tema="general"):
     # actualizado: True = fecha general de LEGAL_ENTITY; (es, en) = fecha
     # propia del documento; False = sin fecha.
     fecha_es, fecha_en = actualizado if isinstance(actualizado, tuple) else (LEGAL_LAST_UPDATED_ES, LEGAL_LAST_UPDATED_EN)
@@ -6692,6 +6735,8 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actual
         'display:flex;flex-wrap:wrap;gap:1rem;font-size:.8rem;}\n'
         '.lg-nav a{color:var(--tx3);text-decoration:none;}\n'
         '.lg-nav a:hover{color:var(--tx2);}\n'
+        '.wa-link{display:inline-flex;align-items:center;min-height:44px;}\n'
+        '.lg-nav{align-items:center;}\n'
         '</style>\n</head>\n<body>\n'
         '<header>\n'
         '  <a class="px-logo" href="/">AI-SDLC Pro</a>\n'
@@ -6717,6 +6762,8 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actual
         '<span class="fw-lang-en">Privacy</span></a>\n'
         '    <a href="/reembolsos.html"><span class="fw-lang-es">Reembolsos</span>'
         '<span class="fw-lang-en">Refunds</span></a>\n'
+        '    ' + whatsapp_link(whatsapp_tema, "es", "Dudas por WhatsApp", clase="fw-lang-es") + '\n'
+        '    ' + whatsapp_link(whatsapp_tema, "en", "Questions on WhatsApp", clase="fw-lang-en") + '\n'
         '  </nav>\n'
         '</main>\n'
         '<script>\n'
@@ -6897,6 +6944,8 @@ def build_equipos_page():
                 'your repository and CI, and team onboarding.',
             ]),
             ('p', NOTA_IMPUESTOS_ES, NOTA_IMPUESTOS_EN),
+            ('p', '¿Dudas sobre el plan para su equipo? ' + whatsapp_link("equipo", "es", "Escríbannos por WhatsApp"),
+                  'Questions about the plan for your team? ' + whatsapp_link("equipo", "en", "Message us on WhatsApp")),
         ])
         + _lg_section('Cómo empezar hoy', 'How to start today', [
             ('ul', [
@@ -6926,6 +6975,7 @@ def build_equipos_page():
         "The same rules for your whole team&#39;s AI",
         cuerpo,
         actualizado=False,
+        whatsapp_tema="equipo",
     )
 
 
