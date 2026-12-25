@@ -214,6 +214,35 @@ test("envio contra Postgres real", { skip: !baseLocal }, async (t) => {
     assert.equal(new Set(enviados.map((e) => e.llave)).size, 3);
   });
 
+  await t.test("si el importe cambia avisa el nuevo, y otra vez si regresa", async () => {
+    const cobro = (total: string, dias = 7) =>
+      suscripcion(dias, { next_transaction: { details: { totals: { grand_total: total, currency_code: "USD" } } } });
+    await preparar(7);
+    await pasada();
+    paddle.sub_aviso_0 = cobro("1200");
+    resend = () => new Response("", { status: 500 });
+    await pasada(en(1));
+    resend = () => new Response("{}");
+    await pasada(en(1.1));
+    paddle.sub_aviso_0 = cobro("900");
+    await Promise.all([pasada(en(2)), pasada(en(2))]);
+    await pasada(en(2.1));
+    assert.equal(enviados.length, 4);
+    // El reintento tambien dice que sustituye, y con la misma llave.
+    assert.equal(enviados[1]!.llave, enviados[2]!.llave);
+    for (const e of enviados.slice(1, 3)) {
+      assert.match(e.texto, /Este aviso sustituye al anterior, que decía 9\.00 USD\.[^]*Monto: 12\.00 USD/);
+      assert.match(e.texto, /This notice replaces the previous one, which said 9\.00 USD\./);
+    }
+    assert.match(enviados[3]!.texto, /que decía 12\.00 USD\.[^]*Monto: 9\.00 USD/);
+    assert.equal(new Set(enviados.map((e) => e.llave)).size, 3);
+
+    paddle.sub_aviso_0 = cobro("1200", 8);
+    await pasada(en(3));
+    assert.match(enviados[4]!.texto, /que decía 31 de diciembre de 2026 y 9\.00 USD\./);
+    assert.match(enviados[4]!.texto, /which said December 31, 2026 and 9\.00 USD\./);
+  });
+
   await t.test("quien cancelo no recibe nada, aunque aqui siga activo", async () => {
     await preparar({ scheduled_change: { action: "cancel" }, next_billed_at: null, next_transaction: null });
     assert.deepEqual(await pasada(), { enviados: 0, fallidos: 0 });

@@ -104,13 +104,20 @@ AI-SDLC Pro no ejecuta reembolsos desde código: Paddle es el comerciante
 registrado (Merchant of Record) y el reembolso se emite desde su dashboard.
 La política pública es la de [`/reembolsos.html`](../reembolsos.html)
 (sin reembolsos una vez activada la suscripción, salvo cargo duplicado o
-error técnico comprobable, que se reembolsan íntegros); en México el precio
+error técnico comprobable, que se reembolsan íntegros, y los días que el
+servicio falle por causa nuestra, en proporción); en México el precio
 publicado es el total con IVA incluido, en otros países Paddle incluye o suma
 el impuesto, Paddle emite el recibo y no se emite CFDI.
 
 Plazo prometido: pedir el reembolso a Paddle en un máximo de **5 días hábiles**
 desde que llega la solicitud. Paddle puede tardar hasta 14 días desde que lo
 aprueba ([política](https://www.paddle.com/legal/refund-policy), 3.2).
+
+Fallas del servicio: si el servicio, o una parte importante, no funciona por
+causa nuestra más de un día hábil desde que el cliente lo reporta a soporte@,
+se le pide a Paddle un reembolso **parcial** (paso 1) por lo cobrado ÷ días del
+periodo × **todos** los días afectados. No cuentan los mantenimientos
+avisados. Aquí no aplica el paso 2: el cliente conserva su plan.
 
 Runbook del operador, en este orden:
 
@@ -188,10 +195,10 @@ una pasada por hora desde el propio servicio (sin cron).
 - Lee la suscripción en la API de Paddle justo antes de enviar. Con una
   cancelación o pausa programada no hay aviso. El monto es el total que Paddle
   va a cobrar, con impuestos y descuentos.
-- Una fila por suscripción y día (Ciudad de México) en `avisos_renovacion`: no se
-  repite. Sin `enviado_en`, se reintenta a partir de los 30 minutos. Si Paddle
-  mueve la fecha, se avisa la nueva y el correo dice cuál sustituye; también si
-  regresa a una fecha ya avisada.
+- Una fila por suscripción, día (Ciudad de México) e importe en
+  `avisos_renovacion`: no se repite. Sin `enviado_en`, se reintenta a partir de
+  los 30 minutos. Si cambia la fecha o el importe, sale un aviso nuevo que dice
+  qué sustituye; también si regresa a algo ya avisado.
 - Va al correo con el que se pagó en Paddle; si no lo hay, al de GitHub.
 
 **Configurar en `/opt/ai-sdlc-backend/app/backend/.env`** (una sola vez):
@@ -214,7 +221,7 @@ las páginas; si se hace antes, prometen un correo que nadie manda.
 Comprobar qué avisos salieron:
 
 ```sql
-select paddle_subscription_id, renueva_en, intentos, enviado_en
+select paddle_subscription_id, renueva_en, importe, moneda, intentos, enviado_en
   from avisos_renovacion order by renueva_en desc limit 20;
 ```
 

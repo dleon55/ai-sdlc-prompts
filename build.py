@@ -6641,6 +6641,8 @@ AVISO_RENOVACION_EN = (
 # reembolsos una vez activada la suscripcion, salvo cargo duplicado o error
 # tecnico comprobable. Un solo texto para terminos y reembolsos, para que
 # no puedan contradecirse (antes: "14 dias sin preguntas").
+# Desde el 2026-12-25 (decision del titular) tambien se reembolsan los dias en
+# que el servicio falle por causa nuestra: FALLA_SERVICIO_ES/EN.
 #
 # "Conservas el acceso hasta el fin del periodo pagado" es lo que hace el
 # codigo: el acceso Pro sigue el estado que Paddle envia por webhook
@@ -6650,7 +6652,8 @@ AVISO_RENOVACION_EN = (
 POLITICA_REEMBOLSO_ES = (
     '<strong>No hay reembolsos una vez activada la suscripción</strong>, salvo un '
     '<strong>cargo duplicado</strong> o un <strong>error técnico comprobable</strong>, que se reembolsan '
-    'íntegros. Puedes cancelar cuando quieras, sin penalización: ya no se hace el siguiente cargo y '
+    'íntegros, y los <strong>días que el servicio falle por causa nuestra</strong>, que se reembolsan en '
+    'proporción. Puedes cancelar cuando quieras, sin penalización: ya no se hace el siguiente cargo y '
     'conservas el plan hasta el final del periodo que ya pagaste. Paddle es el revendedor (Merchant of Record) '
     'de la suscripción; esta política es sin perjuicio de los derechos que la ley aplicable o los términos '
     'de compra de Paddle otorguen al comprador.'
@@ -6658,9 +6661,29 @@ POLITICA_REEMBOLSO_ES = (
 POLITICA_REEMBOLSO_EN = (
     '<strong>There are no refunds once the subscription is active</strong>, except for a '
     '<strong>duplicate charge</strong> or a <strong>verifiable technical error</strong>, which are refunded '
-    'in full. You may cancel whenever you want, with no penalty: the next charge is no longer made and you '
+    'in full, and the <strong>days the service fails because of us</strong>, which are refunded '
+    'proportionally. You may cancel whenever you want, with no penalty: the next charge is no longer made and you '
     'keep the plan until the end of the period you already paid for. Paddle is the reseller (Merchant of Record) of the subscription; this '
     'policy is without prejudice to the rights that applicable law or Paddle’s purchase terms grant the buyer.'
+)
+
+# Un solo texto para terminos y reembolsos. Prometemos PEDIR el reembolso en 5
+# dias habiles, no que llegue: el pago lo aprueba y lo hace Paddle.
+FALLA_SERVICIO_ES = (
+    '<strong>Si el servicio falla.</strong> Si el servicio, o una parte importante de él, no funciona por una '
+    'causa nuestra más de un día hábil desde que lo reportas a '
+    '<a href="mailto:' + LEGAL_CONTACT_EMAIL + '">' + LEGAL_CONTACT_EMAIL + '</a>, le pedimos a Paddle, en un '
+    'máximo de <strong>5 días hábiles</strong>, que te reembolse la parte proporcional de <strong>todos los '
+    'días afectados</strong>, al mismo método de pago. No cuentan los mantenimientos que avisemos antes. Si '
+    'eres consumidor, conservas además la bonificación que marca la ley.'
+)
+FALLA_SERVICIO_EN = (
+    '<strong>If the service fails.</strong> If the service, or an important part of it, does not work because '
+    'of us for more than one business day after you report it to '
+    '<a href="mailto:' + LEGAL_CONTACT_EMAIL + '">' + LEGAL_CONTACT_EMAIL + '</a>, we ask Paddle, within '
+    '<strong>5 business days</strong>, to refund you the proportional part of <strong>all the days '
+    'affected</strong>, to the same payment method. Maintenance we announce in advance does not count. If you '
+    'are a consumer, you also keep the compensation the law grants you.'
 )
 
 
@@ -7129,6 +7152,7 @@ def build_terminos_page():
         + _lg_section(
             'Cancelación y reembolsos', 'Cancellation and refunds',
             [('p', POLITICA_REEMBOLSO_ES, POLITICA_REEMBOLSO_EN),
+             ('p', FALLA_SERVICIO_ES, FALLA_SERVICIO_EN),
              ('p',
               'Los detalles y cómo solicitar un reembolso en esos casos están en la '
               '<a href="/reembolsos.html">política de reembolsos</a>, que forma parte de estos términos.',
@@ -7165,13 +7189,15 @@ def build_terminos_page():
               'produzca antes de llevarlo a producción. No respondemos por decisiones técnicas, de negocio '
               'o de seguridad tomadas a partir de salidas de IA. En la medida que la ley lo permita, nuestra '
               'responsabilidad total se limita al monto que hayas pagado en los últimos 12 meses. Este límite no '
-              'aplica si hubo dolo, mala fe o negligencia grave, ni en lo que la ley no permita limitar.',
+              'aplica si hubo dolo, mala fe o negligencia grave, ni en lo que la ley no permita limitar. Tampoco reduce los '
+              'reembolsos de estos términos.',
               'The prompts are steering tools for AI agents: <strong>the outcome depends on the model you '
               'use and on your professional judgement</strong>. Always review what an agent produces before '
               'taking it to production. We are not liable for technical, business or security decisions made '
               'from AI outputs. To the extent permitted by law, our total liability is limited to the amount '
               'you paid in the last 12 months. This limit does not apply in cases of willful misconduct, bad faith '
-              'or gross negligence, or to anything the law does not allow to be limited.')]
+              'or gross negligence, or to anything the law does not allow to be limited. '
+              'Nor does it reduce the refunds in these terms.')]
         )
         + _lg_section(
             'Cambios y ley aplicable', 'Changes and governing law',
@@ -7396,7 +7422,8 @@ def build_privacidad_page():
 def build_reembolsos_page():
     """Política de reembolsos: sin reembolsos una vez activada la
     suscripción, salvo cargo duplicado o error técnico comprobable
-    (decisión del titular, 2026-11-02). Es el documento que Paddle revisa
+    (decisión del titular, 2026-11-02) y los días en que el servicio falle
+    por causa nuestra (2026-12-25). Es el documento que Paddle revisa
     con más atención en la verificación."""
     mail = LEGAL_CONTACT_EMAIL
     mensual, anual = precio_mensual_usd(), precio_anual_usd()
@@ -7420,25 +7447,27 @@ def build_reembolsos_page():
         + _lg_section(
             'Cuándo sí hay reembolso', 'When a refund applies',
             [('p',
-              'Solo en dos casos, y entonces el reembolso es <strong>íntegro</strong>:',
-              'Only in two cases, and then the refund is <strong>in full</strong>:'),
+              'En estos dos casos el reembolso es <strong>íntegro</strong>:',
+              'In these two cases the refund is <strong>in full</strong>:'),
              ('ul',
               ['<strong>Cargo duplicado</strong>: se te cobró más de una vez el mismo periodo.',
                '<strong>Error técnico comprobable</strong>: por ejemplo, un cobro posterior a una cancelación '
-               'confirmada, o un periodo pagado en el que no pudiste usar el servicio por una falla nuestra.'],
+               'confirmada, o un periodo pagado completo en el que no pudiste usar el servicio por una falla '
+               'nuestra.'],
               ['<strong>Duplicate charge</strong>: you were charged more than once for the same period.',
                '<strong>Verifiable technical error</strong>: for example, a charge after a confirmed '
-               'cancellation, or a paid period in which you could not use the service because of a failure '
-               'on our side.'])]
+               'cancellation, or an entire paid period in which you could not use the service because of a '
+               'failure on our side.']),
+             ('p', FALLA_SERVICIO_ES, FALLA_SERVICIO_EN)]
         )
         + _lg_section(
             'Cómo solicitarlo', 'How to request it',
             [('p',
               'Escribe a <a href="mailto:' + mail + '">' + mail + '</a> desde el correo con el que te '
-              'suscribiste, con el asunto "Reembolso", y describe el cargo duplicado o el error. Si tienes a '
+              'suscribiste, con el asunto "Reembolso", y describe el cargo duplicado, el error o la falla. Si tienes a '
               'mano el número de recibo que te envió Paddle, adjuntarlo lo agiliza.',
               'Email <a href="mailto:' + mail + '">' + mail + '</a> from the address you subscribed with, '
-              'with the subject "Refund", describing the duplicate charge or the error. If you have the '
+              'with the subject "Refund", describing the duplicate charge, the error or the failure. If you have the '
               'receipt number Paddle sent you, including it speeds things up.'),
              ('p',
               # Solo prometemos nuestra parte: el pago lo aprueba y lo hace Paddle.
@@ -7485,7 +7514,7 @@ def build_reembolsos_page():
         'reembolsos',
         'Política de reembolsos — AI-SDLC Pro', 'Refund Policy — AI-SDLC Pro',
         'Política de reembolsos de AI-SDLC Pro: sin reembolsos una vez activada la suscripción, salvo '
-        'cargo duplicado o error técnico comprobable; cómo cancelar la suscripción.',
+        'cargo duplicado, error técnico comprobable o fallas del servicio; cómo cancelar la suscripción.',
         'Política de reembolsos', 'Refund Policy',
         body,
     )

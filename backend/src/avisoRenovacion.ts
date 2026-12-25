@@ -10,11 +10,11 @@
 // le pregunta a la API de Paddle justo antes de enviar, no a nuestra tabla:
 // quien cancela sigue `active` hasta el fin del periodo y aqui no se ve.
 //
-// Idempotente y recuperable: una fila por suscripcion y dia de renovacion (el
-// dia que dice el correo, en Ciudad de Mexico). Sin `enviado_en` se reintenta,
-// asi que un reinicio o una caida del correo retrasan el aviso pero no lo
-// pierden. Si Paddle mueve la fecha se avisa la nueva, aunque sea volver a una
-// ya avisada: vale lo ultimo que se le dijo al cliente.
+// Idempotente y recuperable: una fila por suscripcion, dia de renovacion (el
+// que dice el correo, en Ciudad de Mexico) e importe. Sin `enviado_en` se
+// reintenta, asi que un reinicio o una caida del correo retrasan el aviso pero
+// no lo pierden. Si cambia la fecha o el importe se avisa lo nuevo, aunque sea
+// volver a algo ya avisado: vale lo ultimo que se le dijo al cliente.
 import type { Pool } from "pg";
 import type { ClaveAlerta, DetalleAlerta, ResultadoAlerta } from "./routes/webhooks/alertas.ts";
 import { mensajeDe } from "./routes/webhooks/alertas.ts";
@@ -118,15 +118,32 @@ const fechaLarga = (f: Date, idioma: string) =>
   new Intl.DateTimeFormat(idioma, { timeZone: ZONA, day: "numeric", month: "long", year: "numeric" })
     .format(f);
 
+const mismoImporte = (a: Avisado, r: Renovacion) => a.importe === r.importe && a.moneda === r.moneda;
+
 const escapar = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
+/** Lo que dijo un aviso: dia (AAAA-MM-DD), importe y moneda. */
+export interface Avisado {
+  dia: string;
+  importe: number;
+  moneda: string;
+}
+
 /**
  * El correo va en español e ingles: no guardamos el idioma del cliente.
- * `sustituye` es el dia (AAAA-MM-DD) que se le dijo antes y ya no vale.
+ * `sustituye` es lo que se le dijo antes y ya no vale; se cita lo que cambio.
  */
-export function armarCorreo(para: string, r: Renovacion, sustituye: string | null = null): Correo {
-  const antes = sustituye ? new Date(`${sustituye}T18:00:00Z`) : null;
+export function armarCorreo(para: string, r: Renovacion, sustituye: Avisado | null = null): Correo {
+  const antes = (idioma: string, y: string): string | null => {
+    if (!sustituye) return null;
+    const cambios = [];
+    if (sustituye.dia !== diaDe(r.renuevaEn)) cambios.push(fechaLarga(new Date(`${sustituye.dia}T18:00:00Z`), idioma));
+    if (!mismoImporte(sustituye, r)) cambios.push(dinero(sustituye.importe, sustituye.moneda, idioma));
+    return cambios.join(y) || null;
+  };
+  const antesEs = antes("es-MX", " y ");
+  const antesEn = antes("en-US", " and ");
   const es = { fecha: fechaLarga(r.renuevaEn, "es-MX"), total: dinero(r.importe, r.moneda, "es-MX") };
   const en = { fecha: fechaLarga(r.renuevaEn, "en-US"), total: dinero(r.importe, r.moneda, "en-US") };
   const viaEs = r.enlaceCancelar
@@ -138,7 +155,7 @@ export function armarCorreo(para: string, r: Renovacion, sustituye: string | nul
   const bloques = [
     [
       `Tu suscripción a AI-SDLC Pro se renueva automáticamente el ${es.fecha}.` +
-        (antes ? ` Este aviso sustituye al anterior, que decía ${fechaLarga(antes, "es-MX")}.` : ""),
+        (antesEs ? ` Este aviso sustituye al anterior, que decía ${antesEs}.` : ""),
       `Monto: ${es.total}, impuestos incluidos. Lo cobra Paddle, el vendedor, a tu método de pago registrado.`,
       "Si quieres seguir, no tienes que hacer nada.",
       `Para cancelar, sin penalización: ${viaEs}, o responde este correo o escribe a ${SOPORTE} y lo cancelamos por ti. ` +
@@ -146,7 +163,7 @@ export function armarCorreo(para: string, r: Renovacion, sustituye: string | nul
     ],
     [
       `Your AI-SDLC Pro subscription renews automatically on ${en.fecha} (Mexico City time).` +
-        (antes ? ` This notice replaces the previous one, which said ${fechaLarga(antes, "en-US")}.` : ""),
+        (antesEn ? ` This notice replaces the previous one, which said ${antesEn}.` : ""),
       `Amount: ${en.total}, taxes included. Paddle, the seller, charges it to your payment method on file.`,
       "If you want to continue, you do not need to do anything.",
       `To cancel, with no penalty: ${viaEn}, or reply to this email or write to ${SOPORTE} and we will cancel it for you. ` +
@@ -205,15 +222,14 @@ async function enviarCorreo(c: Correo, llave: string, env: NodeJS.ProcessEnv, fe
 
 /**
  * Aparta el aviso. null = ya se envio, u otro intento lo tiene. Uno enviado se
- * aparta de nuevo solo si despues se aviso otra fecha y Paddle regreso a esta;
+ * aparta de nuevo solo si despues se aviso otra cosa y Paddle regreso a esta;
  * lleva otro id para que Resend no lo tome por repetido.
  */
 async function reclamar(db: Pool, suscripcion: string, r: Renovacion, ahora: Date): Promise<string | null> {
   const { rows } = await db.query<{ id: string }>(
     `insert into avisos_renovacion (paddle_subscription_id, renueva_en, importe, moneda, reclamado_en)
      values ($1, $2, $3, $4, $5)
-     on conflict (paddle_subscription_id, renueva_en) do update set
-       importe = excluded.importe, moneda = excluded.moneda,
+     on conflict (paddle_subscription_id, renueva_en, importe, moneda) do update set
        reclamado_en = excluded.reclamado_en, intentos = avisos_renovacion.intentos + 1,
        id = case when avisos_renovacion.enviado_en is null then avisos_renovacion.id else gen_random_uuid() end,
        enviado_en = null
@@ -228,16 +244,18 @@ async function reclamar(db: Pool, suscripcion: string, r: Renovacion, ahora: Dat
   return rows[0]?.id ?? null;
 }
 
-/** El dia que dice el ultimo aviso enviado, si aun no pasa y ya no es el bueno. */
-async function diaQueSustituye(db: Pool, suscripcion: string, r: Renovacion, ahora: Date): Promise<string | null> {
-  const { rows } = await db.query<{ dia: string }>(
-    `select to_char(renueva_en, 'YYYY-MM-DD') as dia from avisos_renovacion
+/** Lo que dice el ultimo aviso enviado, si su dia aun no pasa y ya no es lo bueno. */
+async function avisoQueSustituye(db: Pool, suscripcion: string, r: Renovacion, ahora: Date): Promise<Avisado | null> {
+  // pg devuelve bigint como texto.
+  const { rows } = await db.query<{ dia: string; importe: string; moneda: string }>(
+    `select to_char(renueva_en, 'YYYY-MM-DD') as dia, importe, moneda from avisos_renovacion
       where paddle_subscription_id = $1 and enviado_en is not null
       order by enviado_en desc limit 1`,
     [suscripcion],
   );
-  const dia = rows[0]?.dia;
-  return dia && dia !== diaDe(r.renuevaEn) && dia >= diaDe(ahora) ? dia : null;
+  if (!rows[0] || rows[0].dia < diaDe(ahora)) return null;
+  const previo = { ...rows[0], importe: Number(rows[0].importe) };
+  return previo.dia === diaDe(r.renuevaEn) && mismoImporte(previo, r) ? null : previo;
 }
 
 /**
@@ -299,7 +317,7 @@ export async function avisarRenovaciones(deps: Dependencias): Promise<{ enviados
       if (faltaMs <= 0 || faltaMs > DIAS_ANTICIPACION * DIA_MS) continue;
       tarde = faltaMs < DIAS_PROMETIDOS * DIA_MS;
 
-      const sustituye = await diaQueSustituye(db, fila.id, r, ahora);
+      const sustituye = await avisoQueSustituye(db, fila.id, r, ahora);
       const id = await reclamar(db, fila.id, r, ahora);
       if (!id) continue;
       // El correo con el que pago (ahi llegan sus recibos); el de GitHub, que

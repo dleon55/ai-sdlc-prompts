@@ -107,6 +107,17 @@ def test_legal_pages_render_responsable_processors_and_date():
             "negligence, or to anything the law does not allow to be limited.") in paginas["terminos"]
     assert "un máximo de <strong>5 días hábiles</strong>" in paginas["reembolsos"]
     assert "within <strong>5 business days</strong>" in paginas["reembolsos"]
+    # Fallas del servicio (decision del titular, 25-dic-2026): el mismo texto en
+    # las dos paginas, y se promete pedir el reembolso, no que llegue.
+    for slug in ("terminos", "reembolsos"):
+        assert build.FALLA_SERVICIO_ES in paginas[slug], slug
+        assert build.FALLA_SERVICIO_EN in paginas[slug], slug
+    for frase in ("más de un día hábil desde que lo reportas", "le pedimos a Paddle", "la parte proporcional",
+                  "No cuentan los mantenimientos", "bonificación que marca la ley"):
+        assert frase in build.FALLA_SERVICIO_ES
+    for frase in ("more than one business day after you report it", "we ask Paddle", "the proportional part",
+                  "Maintenance we announce in advance does not count", "compensation the law grants you"):
+        assert frase in build.FALLA_SERVICIO_EN
     for slug in ("terminos", "privacidad", "reembolsos"):
         html = paginas[slug]
         # El aviso de privacidad tiene su propia fecha: cambiarlo no mueve la
