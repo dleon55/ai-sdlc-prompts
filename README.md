@@ -46,7 +46,7 @@ Los mismos prompts, empaquetados como *skills* (`SKILL.md`, una por fase, ES/EN)
 
 ## Servidor MCP
 
-El catálogo también se expone a agentes de IA (Claude Code, Claude Desktop, Cursor) vía [Model Context Protocol](https://modelcontextprotocol.io), sin necesidad de copiar/pegar desde el navegador: `list_prompts`, `get_prompt`, `resolve_prompt` (sustituye variables), `get_framework` y `recommend_next`. El servidor vive en su propio repositorio, [dleon55/ai-sdlc-mcp](https://github.com/dleon55/ai-sdlc-mcp), con instalación y configuración; se instala con `npx -y ai-sdlc-prompts-mcp`. Sus datos se generan aquí con `scripts/exportar-datos-mcp.sh` (ver [docs/publicar-mcp.md](docs/publicar-mcp.md)).
+El catálogo también se expone a agentes de IA (Claude Code, Claude Desktop, Cursor) vía [Model Context Protocol](https://modelcontextprotocol.io), sin necesidad de copiar/pegar desde el navegador: `list_prompts`, `get_prompt`, `resolve_prompt` (sustituye variables), `get_framework` y `recommend_next`. El servidor vive en su propio repositorio, [dleon55/ai-sdlc-mcp](https://github.com/dleon55/ai-sdlc-mcp), con instalación y configuración; se instala con `npx -y ai-sdlc-prompts-mcp`. Desde la 1.2.0, `npx ai-sdlc-prompts-mcp init` escribe en un repositorio las reglas del marco y la ruta de su stack (`AGENTS.md`, `CLAUDE.md`, Copilot y Cursor). Sus datos se generan aquí con `scripts/exportar-datos-mcp.sh` (ver [docs/publicar-mcp.md](docs/publicar-mcp.md)).
 
 ---
 

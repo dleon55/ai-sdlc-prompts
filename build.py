@@ -5909,6 +5909,7 @@ def get_landing_html(n, lang='es'):
         f'    <h3>{ls["mcp_title"]}</h3>\n'
         f'    <p>{ls["mcp_subtitle"].format(n=n)}</p>\n'
         f'    <pre class="landing-mcp-code"><code>{MCP_CONFIG_SNIPPET_HTML}</code></pre>\n'
+        f'    <p>{ls["mcp_init"]}</p>\n'
         f'    <p>{ls["mcp_contract"]}</p>\n'
         f'    <a class="landing-cta-secondary" href="{MCP_NPM_URL}" target="_blank" rel="noopener">{ls["mcp_link"]} \u2197</a>\n'
         f'    <a class="landing-cta-secondary" href="{MCP_REPO_URL}" target="_blank" rel="noopener">{ls["mcp_repo_link"]} \u2197</a>\n'
@@ -6952,6 +6953,8 @@ def build_equipos_page():
                 'Abran <a href="/">la biblioteca</a> y copien el prompt de la etapa en la que están. No hace falta cuenta.',
                 'Si usan Claude Code, Claude Desktop o Cursor, conecten el catálogo con <code>npx -y ai-sdlc-prompts-mcp</code> '
                 'y pídanle al agente el prompt por su nombre.',
+                'Para que el agente siga el marco en cada sesión, corran <code>npx ai-sdlc-prompts-mcp init</code> '
+                'en la raíz del repositorio: escribe la ruta de su stack en <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot y Cursor.',
                 'Quien quiera guardar proyectos y resultados entra con GitHub y activa su semana de Pro sin tarjeta '
                 '(<a href="/precios.html">precios</a>).',
                 'Escríbannos a ' + contacto + ' con su stack y su herramienta, y les mandamos la ruta de 5 prompts ajustada.',
@@ -6959,6 +6962,8 @@ def build_equipos_page():
                 'Open <a href="/">the library</a> and copy the prompt for the stage you are in. No account needed.',
                 'If you use Claude Code, Claude Desktop or Cursor, connect the catalog with <code>npx -y ai-sdlc-prompts-mcp</code> '
                 'and ask the agent for the prompt by name.',
+                'To make the agent follow the framework in every session, run <code>npx ai-sdlc-prompts-mcp init --lang en</code> '
+                'at the root of the repository: it writes your stack\'s route to <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot and Cursor.',
                 'Anyone who wants to save projects and results signs in with GitHub and starts their Pro week with no card '
                 '(<a href="/precios.html">pricing</a>).',
                 'Email us at ' + contacto + ' with your stack and your tool, and we will send you the tailored 5-prompt route.',
