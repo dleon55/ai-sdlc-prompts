@@ -7164,12 +7164,14 @@ def build_terminos_page():
               'del modelo que uses y de tu criterio profesional</strong>. Revisa siempre lo que un agente '
               'produzca antes de llevarlo a producción. No respondemos por decisiones técnicas, de negocio '
               'o de seguridad tomadas a partir de salidas de IA. En la medida que la ley lo permita, nuestra '
-              'responsabilidad total se limita al monto que hayas pagado en los últimos 12 meses.',
+              'responsabilidad total se limita al monto que hayas pagado en los últimos 12 meses. Este límite no '
+              'aplica si hubo dolo, mala fe o negligencia grave, ni en lo que la ley no permita limitar.',
               'The prompts are steering tools for AI agents: <strong>the outcome depends on the model you '
               'use and on your professional judgement</strong>. Always review what an agent produces before '
               'taking it to production. We are not liable for technical, business or security decisions made '
               'from AI outputs. To the extent permitted by law, our total liability is limited to the amount '
-              'you paid in the last 12 months.')]
+              'you paid in the last 12 months. This limit does not apply in cases of willful misconduct, bad faith '
+              'or gross negligence, or to anything the law does not allow to be limited.')]
         )
         + _lg_section(
             'Cambios y ley aplicable', 'Changes and governing law',

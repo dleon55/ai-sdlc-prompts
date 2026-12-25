@@ -99,6 +99,12 @@ def test_legal_pages_render_responsable_processors_and_date():
         assert e["responsable_en"] in html
         assert ", con domicilio en " + e["domicilio"] in html
         assert ", with address at " + e["domicilio"] in html
+    # El tope de responsabilidad no cubre dolo, mala fe ni negligencia grave
+    # (decision del titular, 25-dic-2026).
+    assert ("Este límite no aplica si hubo dolo, mala fe o negligencia grave, "
+            "ni en lo que la ley no permita limitar.") in paginas["terminos"]
+    assert ("This limit does not apply in cases of willful misconduct, bad faith or gross "
+            "negligence, or to anything the law does not allow to be limited.") in paginas["terminos"]
     assert "un máximo de <strong>5 días hábiles</strong>" in paginas["reembolsos"]
     assert "within <strong>5 business days</strong>" in paginas["reembolsos"]
     for slug in ("terminos", "privacidad", "reembolsos"):

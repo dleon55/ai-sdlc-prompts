@@ -11,6 +11,9 @@ Este proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 ### Added
 - **Correo antes de cada renovación (2026-12-24)**: el backend avisa al menos 5 días naturales antes, con monto, fecha y cómo cancelar, en español e inglés. Lee la suscripción en Paddle antes de enviar (no avisa a quien canceló), envía una sola vez por renovación y reintenta si falla. Tabla nueva `avisos_renovacion` (`npm run migrate`) y variables `PADDLE_API_KEY`, `RESEND_API_KEY` y `EMAIL_FROM`. **Hay que desplegar el backend antes de publicar las páginas** (`docs/paddle-integration.md` §9).
 
+### Changed
+- **Límite de responsabilidad en los términos (2026-12-25)**: no aplica si hubo dolo, mala fe o negligencia grave, ni en lo que la ley no permita limitar. En español e inglés.
+
 ### Fixed
 - **Precio, renovación y cancelación en las páginas (2026-12-24)**: decían que el precio era «antes de impuestos», pero en México Paddle cobra 9 y 90 USD con el IVA incluido (verificado con `Paddle.PricePreview`). Precios, equipos, términos y reembolsos dicen ahora lo que se cobra. Un solo texto (`AVISO_RENOVACION_ES/EN`) explica el aviso previo y que quien cancela, sin penalización, conserva el plan hasta el final del periodo pagado. Privacidad declara a Resend y el aviso de renovación. Fecha de las páginas legales: 24 de diciembre de 2026. No cambian los precios. Términos y privacidad publican el domicilio (`LEGAL_ENTITY["domicilio"]`), y la política de reembolsos promete pedirle el reembolso a Paddle en un máximo de 5 días hábiles.
 
