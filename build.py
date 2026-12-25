@@ -6551,9 +6551,11 @@ LEGAL_ENTITY = {
          "en": "aggregated site usage metrics."},
         {"nombre": "Google Cloud",
          "es": "hospedaje del sitio, del servidor y de la base de datos donde viven tu cuenta y "
-               "el estado de tu suscripción, en un servidor ubicado en México.",
+               "el estado de tu suscripción, en un servidor ubicado en México. Una copia cifrada de los respaldos se guarda en Google Drive "
+               "y puede quedar en otros países.",
          "en": "hosting of the site, the server and the database holding your account and "
-               "subscription status, on a server located in Mexico."},
+               "subscription status, on a server located in Mexico. An encrypted copy of the backups is kept in Google Drive "
+               "and may be stored in other countries."},
     ),
     # Se actualiza a mano cuando cambie el contenido legal, no en cada
     # build: una fecha que se mueve sola no significa nada para nadie.
