@@ -104,9 +104,9 @@ AI-SDLC Pro no ejecuta reembolsos desde código: Paddle es el comerciante
 registrado (Merchant of Record) y el reembolso se emite desde su dashboard.
 La política pública es la de [`/reembolsos.html`](../reembolsos.html)
 (sin reembolsos una vez activada la suscripción, salvo cargo duplicado o
-error técnico comprobable, que se reembolsan íntegros); el precio publicado es antes
-de impuestos, Paddle aplica el IVA del país del comprador y emite el recibo,
-y no se emite CFDI.
+error técnico comprobable, que se reembolsan íntegros); en México el precio
+publicado es el total con IVA incluido, en otros países Paddle incluye o suma
+el impuesto, Paddle emite el recibo y no se emite CFDI.
 
 Runbook del operador, en este orden:
 
@@ -152,6 +152,7 @@ con el resumen, más `producto`, `clave`, `detalle` y `fecha`.
 |---|---|
 | `webhook_error` | El webhook va a responder **500** ("DB error"): `apply_paddle_subscription_event` devolvió error o la llamada lanzó una excepción. Paddle reintentará, pero si el error es permanente (esquema sin aplicar, evento sin `user_id`) el cliente pagó y no tiene acceso — hay que mirar. |
 | `reembolso` | Llegó `adjustment.created` (§7). |
+| `aviso_renovacion` | No salió un aviso de renovación, salió con menos de 5 días o faltan variables (§9). |
 
 Reglas: la misma clave + `event_id` no se repite durante una hora (los
 reintentos de Paddle no inundan el canal); el `detalle` nunca incluye el
@@ -167,6 +168,50 @@ Prueba manual: con `ALERTAS_WEBHOOK_URL` configurada, manda desde Paddle un
 *Send test event* de `adjustment.created`; debe llegar un mensaje
 `[ai-sdlc-pro] reembolso — …` al canal y una fila nueva en
 `paddle_webhook_events`.
+
+## 9. Aviso por correo antes de cada renovación
+
+Precios, términos y reembolsos prometen un correo **al menos 5 días naturales
+antes de cada renovación**, con monto, fecha y cómo cancelar (LFPC, art. 76
+Bis). Paddle no lo cubre: su recordatorio solo sale en suscripciones de 6
+meses o más y donde la ley local lo exige
+([documentación](https://www.paddle.com/help/manage/your-customers/which-emails-will-customers-receive-on-paddle-billing)).
+Lo manda el backend: [`backend/src/avisoRenovacion.ts`](../backend/src/avisoRenovacion.ts),
+una pasada por hora desde el propio servicio (sin cron).
+
+- Empieza a intentarlo 8 días antes: quedan 3 de margen para reintentos.
+- Lee la suscripción en la API de Paddle justo antes de enviar. Con una
+  cancelación o pausa programada no hay aviso. El monto es el total que Paddle
+  va a cobrar, con impuestos y descuentos.
+- Una fila por suscripción y fecha en `avisos_renovacion`: no se repite. Sin
+  `enviado_en`, se reintenta a partir de los 30 minutos.
+- Va al correo con el que se pagó en Paddle; si no lo hay, al de GitHub.
+
+**Configurar en `/opt/ai-sdlc-backend/app/backend/.env`** (una sola vez):
+
+| Variable | Valor |
+|---|---|
+| `PADDLE_API_KEY` | Paddle → Developer tools → Authentication → API keys. Solo `subscription.read` y `customer.read`. Las claves de Paddle caducan: anota la fecha. |
+| `RESEND_API_KEY` | Clave de Resend con permiso de envío. |
+| `EMAIL_FROM` | Remitente de un dominio verificado en Resend. |
+
+Después: `npm run migrate` (crea la tabla; idempotente) y
+`sudo systemctl restart ai-sdlc-api`. Sin las variables y con suscriptores
+activos, el servicio manda la alerta `aviso_renovacion` en cada pasada.
+
+**Orden**: primero el backend, después las páginas. Fusionar en `main` publica
+las páginas; si se hace antes, prometen un correo que nadie manda.
+
+Comprobar qué avisos salieron:
+
+```sql
+select paddle_subscription_id, renueva_en, intentos, enviado_en
+  from avisos_renovacion order by renueva_en desc limit 20;
+```
+
+Si un cliente responde el correo pidiendo cancelar: Paddle → Subscriptions →
+*Cancel* → **al final del periodo**, el mismo día. No la inmediata, que le
+quita acceso ya pagado.
 
 ## Notas de diseño
 

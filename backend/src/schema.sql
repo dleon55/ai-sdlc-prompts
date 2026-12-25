@@ -100,6 +100,22 @@ create table if not exists subscriptions (
 create index if not exists subscriptions_paddle_subscription_id_idx
   on subscriptions (paddle_subscription_id);
 
+-- ───────────────────────── avisos_renovacion ─────────────────────────
+-- Correo previo a cada renovacion (ver src/avisoRenovacion.ts): uno por
+-- suscripcion y fecha. enviado_en null = no ha salido; se reintenta. Sin el
+-- correo del cliente: se lee de Paddle al enviar.
+create table if not exists avisos_renovacion (
+  id                     uuid primary key default gen_random_uuid(),
+  paddle_subscription_id text not null,
+  renueva_en             timestamptz not null,
+  importe                bigint not null,
+  moneda                 text not null,
+  intentos               int not null default 1,
+  reclamado_en           timestamptz not null,
+  enviado_en             timestamptz,
+  unique (paddle_subscription_id, renueva_en)
+);
+
 -- ───────────────────────── paddle_webhook_events ─────────────────────────
 create table if not exists paddle_webhook_events (
   event_id     text primary key,

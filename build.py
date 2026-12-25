@@ -6240,8 +6240,8 @@ def build_precios_page():
         '    <p id="px-paso-github-en" class="px-foot fw-lang-en"><strong>How payment works:</strong> you first sign in with your GitHub account '
         '(so Pro is tied to your account; no new password) and Paddle\u2019s secure checkout opens right after. '
         'If you are already signed in, checkout opens directly.</p>\n'
-        '    <p class="px-foot fw-lang-es">' + _renueva_es + ' Puedes cancelarla desde el enlace de gestión incluido en el recibo de Paddle o solicitándola a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Consulta <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">términos</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacidad</a> y <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">reembolsos</a> antes de pagar.</p>\n'
-        '    <p class="px-foot fw-lang-en">' + _renueva_en + ' You can cancel through the management link in your Paddle receipt or by requesting it at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Review the <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">terms</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacy notice</a>, and <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">refund policy</a> before paying.</p>\n'
+        '    <p class="px-foot fw-lang-es">' + _renueva_es + ' ' + AVISO_RENOVACION_ES + ' Consulta <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">términos</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacidad</a> y <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">reembolsos</a> antes de pagar.</p>\n'
+        '    <p class="px-foot fw-lang-en">' + _renueva_en + ' ' + AVISO_RENOVACION_EN + ' Review the <a href="/terminos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'terms\'});">terms</a>, <a href="/privacidad.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'privacy\'});">privacy notice</a>, and <a href="/reembolsos.html" onclick="pxTrack(\'legal_policy_opened\',{policy:\'refunds\'});">refund policy</a> before paying.</p>\n'
         '    <p class="px-help fw-lang-es">¿Dudas sobre el plan Pro? ' + whatsapp_link("plan", "es", "Escríbenos por WhatsApp", source="pricing") + '</p>\n'
         '    <p class="px-help fw-lang-en">Questions about the Pro plan? ' + whatsapp_link("plan", "en", "Message us on WhatsApp", source="pricing") + '</p>\n'
         '    <p id="px-sub-status" class="px-foot" style="margin-top:.75rem;"></p>\n'
@@ -6539,6 +6539,11 @@ LEGAL_ENTITY = {
                "aplica los impuestos; nunca vemos tu tarjeta.",
          "en": "merchant of record: processes the payment, issues the receipt and applies taxes; "
                "we never see your card."},
+        {"nombre": "Resend",
+         "es": "envío del correo que te avisa antes de cada renovación (Estados Unidos); recibe tu correo, "
+               "el monto y la fecha. Solo si te suscribes.",
+         "en": "sending the email that notifies you before each renewal (United States); it receives your "
+               "email address, the amount and the date. Only if you subscribe."},
         {"nombre": "GitHub",
          "es": "únicamente como proveedor de identidad (OAuth) al iniciar sesión.",
          "en": "solely as identity provider (OAuth) when you sign in."},
@@ -6557,10 +6562,10 @@ LEGAL_ENTITY = {
     # lleva la suya, para que un cambio solo del aviso (el contador del
     # servidor MCP, 18-dic-2026) no mueva la fecha de documentos que no
     # cambiaron.
-    "actualizado": "14 de noviembre de 2026",
-    "actualizado_en": "November 14, 2026",
-    "actualizado_privacidad": "18 de diciembre de 2026",
-    "actualizado_privacidad_en": "December 18, 2026",
+    "actualizado": "24 de diciembre de 2026",
+    "actualizado_en": "December 24, 2026",
+    "actualizado_privacidad": "24 de diciembre de 2026",
+    "actualizado_privacidad_en": "December 24, 2026",
 }
 
 # Alias derivados del dict: siguen siendo el nombre que usan las paginas y
@@ -6588,16 +6593,46 @@ FUNDADOR_TERMINOS_EN = ('If you subscribed within the <strong>Founding Member Pr
 # lo aplica Paddle segun el pais del comprador y el recibo lo emite
 # Paddle. Nosotros no timbramos CFDI -- decirlo evita solicitudes que no
 # podemos atender y contradicciones entre paginas.
+#
+# El precio NO es "antes de impuestos" en todos lados. Los price ids usan
+# tax_mode "location": Paddle incluye el IVA donde esa es la costumbre y lo
+# suma donde no. Comprobado con Paddle.PricePreview sobre los precios live el
+# 2026-12-24: Mexico 9.00 USD en total (7.76 + 1.24 de IVA) y 90.00 al año;
+# Nueva York 9.80 (9.00 + 0.80). Si se cambia el precio o su tax_mode en
+# Paddle, repetir la consulta (docs/cambiar-precio.md).
 NOTA_IMPUESTOS_ES = (
-    'El precio se muestra <strong>antes de impuestos</strong>: Paddle, como comerciante registrado, '
-    'aplica el IVA o impuesto equivalente de tu país al momento del pago y lo desglosa en tu recibo. '
-    '<strong>No emitimos CFDI</strong>; el recibo que te envía Paddle es tu comprobante de pago.'
+    '<strong>En México, el precio publicado es el total a pagar, con IVA incluido.</strong> En otros países, '
+    'Paddle, como comerciante registrado, incluye o suma el impuesto que corresponda a tu ubicación. '
+    'Siempre ves el total antes de confirmar el pago y el desglose en tu recibo. '
+    '<strong>No emitimos CFDI</strong>, porque el vendedor es Paddle; el recibo que te envía Paddle es tu '
+    'comprobante de pago.'
 )
 NOTA_IMPUESTOS_EN = (
-    'The price is shown <strong>before taxes</strong>: Paddle, as merchant of record, applies the VAT or '
-    'equivalent tax of your country at checkout and itemises it on your receipt. '
-    '<strong>We do not issue a CFDI</strong> (Mexican tax invoice); the receipt Paddle sends you is your '
-    'proof of payment.'
+    '<strong>In Mexico, the published price is the total you pay, VAT included.</strong> In other countries, '
+    'Paddle, as merchant of record, includes or adds the tax that applies to your location. '
+    'You always see the total before confirming payment, and the breakdown on your receipt. '
+    '<strong>We do not issue a CFDI</strong> (Mexican tax invoice), because Paddle is the seller; the receipt '
+    'Paddle sends you is your proof of payment.'
+)
+
+# Aviso previo y cancelacion (LFPC, art. 76 Bis frs. VIII y IX). Un solo
+# texto para precios, terminos y reembolsos. El correo lo manda el backend
+# (backend/src/avisoRenovacion.ts): NO publicar estas paginas antes de
+# desplegarlo y configurarlo (docs/paddle-integration.md, seccion 9).
+AVISO_RENOVACION_ES = (
+    '<strong>Te avisamos por correo al menos 5 días naturales antes de cada renovación</strong>, con el monto, '
+    'la fecha y cómo cancelar. Puedes cancelar cuando quieras, sin penalización, desde el enlace de gestión '
+    'incluido en tu recibo de Paddle o por correo a '
+    '<a href="mailto:' + LEGAL_CONTACT_EMAIL + '">' + LEGAL_CONTACT_EMAIL + '</a>. Desde ese momento ya no se '
+    'hace el siguiente cargo y <strong>conservas el plan hasta el final del periodo que ya pagaste</strong>.'
+)
+AVISO_RENOVACION_EN = (
+    '<strong>We email you at least 5 calendar days before each renewal</strong>, with the amount, the date and '
+    'how to cancel. You may cancel whenever you want, with no penalty, through the management link in your '
+    'Paddle receipt or by emailing '
+    '<a href="mailto:' + LEGAL_CONTACT_EMAIL + '">' + LEGAL_CONTACT_EMAIL + '</a>. From that moment the next '
+    'charge is no longer made and <strong>you keep the plan until the end of the period you already paid '
+    'for</strong>.'
 )
 
 
@@ -6614,16 +6649,16 @@ NOTA_IMPUESTOS_EN = (
 POLITICA_REEMBOLSO_ES = (
     '<strong>No hay reembolsos una vez activada la suscripción</strong>, salvo un '
     '<strong>cargo duplicado</strong> o un <strong>error técnico comprobable</strong>, que se reembolsan '
-    'íntegros. Puedes cancelar en cualquier momento: la cancelación detiene las renovaciones futuras y '
-    'conservas el acceso hasta el fin del periodo ya pagado. Paddle es el revendedor (Merchant of Record) '
+    'íntegros. Puedes cancelar cuando quieras, sin penalización: ya no se hace el siguiente cargo y '
+    'conservas el plan hasta el final del periodo que ya pagaste. Paddle es el revendedor (Merchant of Record) '
     'de la suscripción; esta política es sin perjuicio de los derechos que la ley aplicable o los términos '
     'de compra de Paddle otorguen al comprador.'
 )
 POLITICA_REEMBOLSO_EN = (
     '<strong>There are no refunds once the subscription is active</strong>, except for a '
     '<strong>duplicate charge</strong> or a <strong>verifiable technical error</strong>, which are refunded '
-    'in full. You may cancel at any time: cancelling stops future renewals and you keep access until the end '
-    'of the period already paid for. Paddle is the reseller (Merchant of Record) of the subscription; this '
+    'in full. You may cancel whenever you want, with no penalty: the next charge is no longer made and you '
+    'keep the plan until the end of the period you already paid for. Paddle is the reseller (Merchant of Record) of the subscription; this '
     'policy is without prejudice to the rights that applicable law or Paddle’s purchase terms grant the buyer.'
 )
 
@@ -6998,13 +7033,11 @@ def build_terminos_page():
                      'single payment. Prices may change; if they do, we will '
                      'notify you before they apply to your next charge and you may cancel without penalty.')
         renov_es = ('La suscripción se <strong>renueva automáticamente al final de cada periodo</strong>: '
-                    'cada mes en el plan mensual y cada año en el plan anual, hasta que la canceles. Puedes '
-                    'cancelarla en cualquier momento y conservas el acceso hasta el final del periodo ya '
-                    'pagado; en el plan anual, hasta que termine el año pagado.')
+                    'cada mes en el plan mensual y cada año en el plan anual, hasta que la canceles. Al '
+                    'cancelar conservas el acceso; en el plan anual, hasta que termine el año pagado.')
         renov_en = ('The subscription <strong>renews automatically at the end of each period</strong>: '
                     'every month on the monthly plan and every year on the annual plan, until you cancel. '
-                    'You may cancel at any time and keep access until the end of the period already paid '
-                    'for; on the annual plan, until the paid year ends.')
+                    'After cancelling you keep access; on the annual plan, until the paid year ends.')
         desc_precio = mensual + ' USD al mes o ' + anual + ' USD al año'
     else:
         precio_es = ('El plan Pro cuesta <strong>' + mensual + ' USD al mes</strong>. El precio puede '
@@ -7014,10 +7047,8 @@ def build_terminos_page():
                      'change; if it does, we will notify you before it '
                      'applies to your next charge and you may cancel without penalty.')
         renov_es = ('La suscripción se <strong>renueva automáticamente cada mes</strong> hasta que la '
-                    'canceles. Puedes cancelarla en cualquier momento y conservas el acceso hasta el final '
-                    'del periodo ya pagado.')
-        renov_en = ('The subscription <strong>renews automatically each month</strong> until you cancel. '
-                    'You may cancel at any time and keep access until the end of the period already paid for.')
+                    'canceles.')
+        renov_en = ('The subscription <strong>renews automatically each month</strong> until you cancel.')
         desc_precio = mensual + ' USD al mes'
     # Precios promete a los miembros del Programa Fundador que su precio no
     # sube mientras la suscripcion siga activa; sin esta excepcion los
@@ -7078,6 +7109,7 @@ def build_terminos_page():
             [('p', precio_es, precio_en),
              ('p', NOTA_IMPUESTOS_ES, NOTA_IMPUESTOS_EN),
              ('p', renov_es, renov_en),
+             ('p', AVISO_RENOVACION_ES, AVISO_RENOVACION_EN),
              ('p',
               'Los pagos los procesa <strong>Paddle.com Market Limited</strong>, que actúa como '
               '<strong>Merchant of Record</strong>. Esto significa que Paddle es el vendedor legal frente a '
@@ -7169,7 +7201,7 @@ def build_privacidad_page():
     """Aviso de privacidad. Redactado para la LFPDPPP mexicana de 2025 (derechos
     ARCO explícitos) porque LionSystems opera desde México, y listando a
     los encargados reales que se pueden verificar en el código: Paddle
-    (pagos), GitHub (identidad), Google Analytics y Google Cloud (servidor y
+    (pagos), Resend (aviso de renovación), GitHub (identidad), Google Analytics y Google Cloud (servidor y
     base de datos propios)."""
     mail = LEGAL_CONTACT_EMAIL
     mail_priv = LEGAL_PRIVACY_EMAIL
@@ -7224,8 +7256,9 @@ def build_privacidad_page():
                'es útil y priorizar el que sigue.',
                '<strong>Retroalimentación:</strong> la calificación y el comentario que envíes al renovar '
                'tu periodo de prueba o al terminar este (se guardan aunque ya no proceda la renovación).',
-               '<strong>Si te suscribes:</strong> el estado de tu suscripción (activa, cancelada, vencida) '
-               'y el identificador que nos da Paddle.',
+               '<strong>Si te suscribes:</strong> el estado de tu suscripción (activa, cancelada, vencida), '
+               'el identificador que nos da Paddle y, de cada aviso de renovación, el monto, la fecha y si se '
+               'envió. Para enviarlo leemos en Paddle el correo con el que pagaste.',
                '<strong>Servidor MCP (<code>ai-sdlc-prompts-mcp</code>):</strong> una vez al día por '
                'instalación, su versión, el sistema operativo y un identificador aleatorio que genera la '
                'propia instalación (no se deriva de tu equipo ni de tu usuario); guardamos solo su huella '
@@ -7241,8 +7274,9 @@ def build_privacidad_page():
                'is useful and what to prioritise next.',
                '<strong>Feedback:</strong> the rating and comment you submit when renewing your trial '
                'period or when it ends (kept even if the renewal no longer applies).',
-               '<strong>If you subscribe:</strong> your subscription status (active, cancelled, expired) '
-               'and the identifier Paddle gives us.',
+               '<strong>If you subscribe:</strong> your subscription status (active, cancelled, expired), '
+               'the identifier Paddle gives us and, for each renewal notice, the amount, the date and whether '
+               'it was sent. To send it we read from Paddle the email address you paid with.',
                '<strong>MCP server (<code>ai-sdlc-prompts-mcp</code>):</strong> once a day per '
                'installation, its version, operating system and a random identifier generated by the '
                'installation itself (not derived from your machine or user); we keep only its SHA-256 hash '
@@ -7254,15 +7288,15 @@ def build_privacidad_page():
             [('p',
               'El cobro lo procesa <strong>Paddle</strong> como Merchant of Record. Los datos de tu '
               'tarjeta se capturan y almacenan en la infraestructura de Paddle: <strong>nunca pasan por '
-              'nuestros servidores ni los podemos ver</strong>. De la transacción solo recibimos un aviso '
-              'de que tu suscripción quedó activa, cancelada o vencida. El manejo que Paddle hace de esos '
+              'nuestros servidores ni los podemos ver</strong>. De la transacción solo recibimos el estado '
+              'de tu suscripción, su siguiente fecha de cobro y el monto. El manejo que Paddle hace de esos '
               'datos se rige por su '
               '<a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">aviso de '
               'privacidad</a>.',
               'Payment is processed by <strong>Paddle</strong> as Merchant of Record. Your card details are '
               'captured and stored on Paddle’s infrastructure: <strong>they never pass through our '
-              'servers and we cannot see them</strong>. From the transaction we only receive a notification '
-              'that your subscription became active, cancelled or expired. Paddle’s handling of that '
+              'servers and we cannot see them</strong>. From the transaction we only receive the '
+              'status of your subscription, its next billing date and the amount. Paddle’s handling of that '
               'data is governed by its '
               '<a href="https://www.paddle.com/legal/privacy" target="_blank" rel="noopener">privacy '
               'notice</a>.')]
@@ -7273,10 +7307,12 @@ def build_privacidad_page():
               ['Darte acceso a la biblioteca y reconocer tu sesión.',
                'Saber si tu periodo de prueba o tu suscripción están vigentes.',
                'Entender qué prompts se usan más, para decidir qué contenido crear.',
+               'Avisarte por correo antes de cada renovación, si te suscribes.',
                'Responderte si nos escribes.'],
               ['Giving you access to the library and recognising your session.',
                'Knowing whether your trial or subscription is current.',
                'Understanding which prompts are used most, to decide what content to create.',
+               'Notifying you by email before each renewal, if you subscribe.',
                'Replying if you contact us.'])]
         )
         + _lg_section(
@@ -7362,14 +7398,14 @@ def build_reembolsos_page():
     mensual, anual = precio_mensual_usd(), precio_anual_usd()
     if anual:
         a_tiempo_es = ('En el plan mensual (' + mensual + ' USD) y en el anual (' + anual + ' USD), cancelar '
-                       'antes de la siguiente renovación evita el siguiente cobro. No hacemos prorrateos del '
+                       'antes de la siguiente renovación evita el siguiente cobro. No devolvemos los días restantes del '
                        'periodo en curso, sea un mes o un año.')
         a_tiempo_en = ('On the monthly plan (' + mensual + ' USD) and on the annual plan (' + anual + ' USD), '
                        'cancelling before the next renewal avoids the next charge. We do not prorate the period '
                        'in progress, whether a month or a year.')
     else:
         a_tiempo_es = ('El plan es mensual y cuesta ' + mensual + ' USD: cancelar antes de la siguiente '
-                       'renovación evita el siguiente cobro. No hacemos prorrateos del mes en curso.')
+                       'renovación evita el siguiente cobro. No devolvemos los días restantes del mes en curso.')
         a_tiempo_en = ('The plan is monthly and costs ' + mensual + ' USD: cancelling before the next renewal '
                        'avoids the next charge. We do not prorate the month in progress.')
     body = (
@@ -7409,16 +7445,9 @@ def build_reembolsos_page():
         + _lg_section(
             'Cancelar la suscripción', 'Cancelling the subscription',
             [('p',
-              'Puedes cancelar en cualquier momento desde el enlace de gestión de suscripción que incluye el '
-              'correo de recibo de Paddle, o escribiéndonos a <a href="mailto:' + mail + '">' + mail + '</a> y '
-              'lo cancelamos por ti. La cancelación detiene las renovaciones futuras y conservas el acceso Pro '
-              'completo hasta que termine el periodo que ya pagaste; después vuelves al acceso de prueba. '
-              'Cancelar no borra tu cuenta.',
-              'You may cancel at any time through the subscription management link included in Paddle’s '
-              'receipt email, or by emailing us at <a href="mailto:' + mail + '">' + mail + '</a> and we will '
-              'cancel it for you. Cancelling stops future renewals and you keep full Pro access until the '
-              'period you already paid for ends; after that you return to trial access. Cancelling does not '
-              'delete your account.'),
+              AVISO_RENOVACION_ES + ' Después vuelves al acceso gratuito. Cancelar no borra tu cuenta.',
+              AVISO_RENOVACION_EN + ' After that you return to free access. Cancelling does not delete your '
+              'account.'),
              ('p', a_tiempo_es, a_tiempo_en)]
         )
         + _lg_section(

@@ -14,7 +14,7 @@
 // Nunca lanza: una alerta que tumba al webhook que la emite es peor que
 // ninguna alerta.
 
-export type ClaveAlerta = "webhook_error" | "reembolso";
+export type ClaveAlerta = "webhook_error" | "reembolso" | "aviso_renovacion";
 
 export type ValorDetalle = string | number | boolean | null | undefined;
 export type DetalleAlerta = Record<string, ValorDetalle>;

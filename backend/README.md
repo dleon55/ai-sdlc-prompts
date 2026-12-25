@@ -35,6 +35,8 @@ No requiere paso de build: corre con el *type stripping* nativo de Node
 - `.env` (root, 600) con `NODE_ENV=production`, `PUBLIC_BASE_URL` y
   `FRONTEND_URL` en HTTPS, la OAuth App de producción y el secreto de la
   notificación de Paddle. Ver `.env.example`.
+- Aviso por correo antes de cada renovación: requiere `PADDLE_API_KEY`,
+  `RESEND_API_KEY` y `EMAIL_FROM` (`../docs/paddle-integration.md` §9).
 
 ## Uso del servidor MCP
 

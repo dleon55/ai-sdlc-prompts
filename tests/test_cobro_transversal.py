@@ -64,10 +64,10 @@ def test_legal_entity_is_the_single_source_of_identity():
     assert e["correo_privacidad"] == "soporte@lionsystems.com.mx"
     assert e["correo_privacidad"] == e["correo_soporte"]
     assert e["correo_soporte"] == "soporte@lionsystems.com.mx"
-    assert e["actualizado"] == "14 de noviembre de 2026"
-    assert e["actualizado_privacidad"] == "18 de diciembre de 2026"
+    assert e["actualizado"] == "24 de diciembre de 2026"
+    assert e["actualizado_privacidad"] == "24 de diciembre de 2026"
     nombres = [x["nombre"] for x in e["encargados"]]
-    for encargado in ("Paddle", "GitHub", "Google Analytics", "Google Cloud"):
+    for encargado in ("Paddle", "Resend", "GitHub", "Google Analytics", "Google Cloud"):
         assert encargado in nombres
     # La cuenta y la suscripción viven en el servidor propio: ya no hay un
     # proveedor de backend externo que declarar.
@@ -153,10 +153,28 @@ def test_tax_note_is_shared_by_pricing_terms_and_refunds():
         html = paginas[slug]
         assert build.NOTA_IMPUESTOS_ES in html, slug
         assert build.NOTA_IMPUESTOS_EN in html, slug
-    for frase in ("antes de impuestos", "IVA", "No emitimos CFDI", "comprobante de pago"):
+    for frase in ("En México, el precio publicado es el total a pagar, con IVA incluido", "No emitimos CFDI", "comprobante de pago"):
         assert frase in build.NOTA_IMPUESTOS_ES
-    for frase in ("before taxes", "VAT", "We do not issue a CFDI", "proof of payment"):
+    for frase in ("In Mexico, the published price is the total you pay, VAT included", "We do not issue a CFDI", "proof of payment"):
         assert frase in build.NOTA_IMPUESTOS_EN
+
+
+def test_renewal_notice_is_the_same_promise_in_pricing_terms_and_refunds():
+    """LFPC art. 76 Bis frs. VIII y IX: aviso con al menos 5 días, sin
+    penalización y con el plan hasta el fin del periodo pagado."""
+    paginas = _paginas_en_memoria()
+    for slug in PAGINAS_CON_PRECIO:
+        assert build.AVISO_RENOVACION_ES in paginas[slug], slug
+        assert build.AVISO_RENOVACION_EN in paginas[slug], slug
+        # Falso en México: Paddle incluye el IVA en el precio publicado.
+        assert "antes de impuestos" not in paginas[slug], slug
+        assert "before taxes" not in paginas[slug], slug
+    for frase in ("al menos 5 días naturales", "sin penalización", "hasta el final del periodo que ya pagaste"):
+        assert frase in build.AVISO_RENOVACION_ES
+    # La promesa la cumple el backend: si alguien lo quita, esto truena.
+    aviso = (ROOT / "backend/src/avisoRenovacion.ts").read_text(encoding="utf-8")
+    assert "DIAS_PROMETIDOS = 5" in aviso and "DIAS_ANTICIPACION = 8" in aviso
+    assert "iniciarAvisosDeRenovacion({" in (ROOT / "backend/src/index.ts").read_text(encoding="utf-8")
 
 
 def test_refund_tax_sentence_does_not_promise_a_full_refund_for_every_case():
