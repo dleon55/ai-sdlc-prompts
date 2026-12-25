@@ -7,6 +7,9 @@ import { publicRouter } from "./routes/public.ts";
 import { paddleWebhookRouter } from "./routes/webhooks/paddle.ts";
 import { direccionDeEscucha } from "./escucha.ts";
 import { manejadorDeErrores } from "./asincrono.ts";
+import { iniciarAvisosDeRenovacion } from "./avisoRenovacion.ts";
+import { crearAlertador } from "./routes/webhooks/alertas.ts";
+import { pool } from "./db.ts";
 
 const app = express();
 app.disable("x-powered-by");
@@ -35,4 +38,10 @@ const port = Number(process.env.PORT ?? 8787);
 const host = direccionDeEscucha(process.env);
 app.listen(port, host, () => {
   console.log(`Backend AI-SDLC Pro escuchando en ${host}:${port}`);
+});
+
+iniciarAvisosDeRenovacion({
+  db: pool,
+  env: process.env,
+  alertar: crearAlertador({ webhookUrl: process.env.ALERTAS_WEBHOOK_URL ?? "" }),
 });
