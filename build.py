@@ -7033,11 +7033,11 @@ def build_terminos_page():
                      'single payment. Prices may change; if they do, we will '
                      'notify you before they apply to your next charge and you may cancel without penalty.')
         renov_es = ('La suscripción se <strong>renueva automáticamente al final de cada periodo</strong>: '
-                    'cada mes en el plan mensual y cada año en el plan anual, hasta que la canceles. Al '
-                    'cancelar conservas el acceso; en el plan anual, hasta que termine el año pagado.')
+                    'cada mes en el plan mensual y cada año en el plan anual, hasta que la canceles. '
+                    'En el plan anual, si cancelas conservas el acceso hasta que termine el año pagado.')
         renov_en = ('The subscription <strong>renews automatically at the end of each period</strong>: '
                     'every month on the monthly plan and every year on the annual plan, until you cancel. '
-                    'After cancelling you keep access; on the annual plan, until the paid year ends.')
+                    'On the annual plan, if you cancel you keep access until the paid year ends.')
         desc_precio = mensual + ' USD al mes o ' + anual + ' USD al año'
     else:
         precio_es = ('El plan Pro cuesta <strong>' + mensual + ' USD al mes</strong>. El precio puede '

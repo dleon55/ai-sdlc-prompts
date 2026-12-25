@@ -194,10 +194,12 @@ una pasada por hora desde el propio servicio (sin cron).
 | `PADDLE_API_KEY` | Paddle → Developer tools → Authentication → API keys. Solo `subscription.read` y `customer.read`. Las claves de Paddle caducan: anota la fecha. |
 | `RESEND_API_KEY` | Clave de Resend con permiso de envío. |
 | `EMAIL_FROM` | Remitente de un dominio verificado en Resend. |
+| `ALERTAS_WEBHOOK_URL` | Destino de las alertas (§8). Aquí **no es opcional**: vacía, un aviso que falla solo queda en el registro del servicio y nadie se entera. |
 
 Después: `npm run migrate` (crea la tabla; idempotente) y
 `sudo systemctl restart ai-sdlc-api`. Sin las variables y con suscriptores
-activos, el servicio manda la alerta `aviso_renovacion` en cada pasada.
+activos, el servicio emite la alerta `aviso_renovacion` en cada pasada; llega a
+alguien solo si `ALERTAS_WEBHOOK_URL` está definida.
 
 **Orden**: primero el backend, después las páginas. Fusionar en `main` publica
 las páginas; si se hace antes, prometen un correo que nadie manda.
