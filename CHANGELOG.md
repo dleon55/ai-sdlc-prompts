@@ -9,7 +9,7 @@ Este proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 ## [Unreleased]
 
 ### Added
-- **Correo antes de cada renovación (2026-12-24)**: el backend avisa al menos 5 días naturales antes, con monto, fecha y cómo cancelar, en español e inglés. Lee la suscripción en Paddle antes de enviar (no avisa a quien canceló), envía una sola vez por renovación y reintenta si falla. Tabla nueva `avisos_renovacion` (`npm run migrate`) y variables `PADDLE_API_KEY`, `RESEND_API_KEY` y `EMAIL_FROM`. **Hay que desplegar el backend antes de publicar las páginas** (`docs/paddle-integration.md` §9).
+- **Correo antes de cada renovación (2026-12-24)**: el backend avisa al menos 5 días naturales antes, con monto, fecha y cómo cancelar, en español e inglés. Lee la suscripción en Paddle antes de enviar (no avisa a quien canceló), envía una sola vez por fecha de renovación, avisa si la fecha cambia o regresa, y reintenta si falla. La misma alerta al operador sale como máximo una vez al día. Tabla nueva `avisos_renovacion` (`npm run migrate`) y variables `PADDLE_API_KEY`, `RESEND_API_KEY` y `EMAIL_FROM`. **Hay que desplegar el backend antes de publicar las páginas** (`docs/paddle-integration.md` §9).
 
 ### Changed
 - **Límite de responsabilidad en los términos (2026-12-25)**: no aplica si hubo dolo, mala fe o negligencia grave, ni en lo que la ley no permita limitar. En español e inglés.

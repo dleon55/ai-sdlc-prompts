@@ -159,7 +159,8 @@ con el resumen, más `producto`, `clave`, `detalle` y `fecha`.
 | `aviso_renovacion` | No salió un aviso de renovación, salió con menos de 5 días o faltan variables (§9). |
 
 Reglas: la misma clave + `event_id` no se repite durante una hora (los
-reintentos de Paddle no inundan el canal); el `detalle` nunca incluye el
+reintentos de Paddle no inundan el canal), y `aviso_renovacion` no se repite
+durante un día por el mismo motivo; el `detalle` nunca incluye el
 cuerpo del webhook, la firma ni ningún secreto (se filtran por nombre de
 clave); la URL del destino nunca se escribe en el log (es una credencial);
 el `POST` se aborta a los 2.5 s para que un destino colgado no haga que
@@ -187,8 +188,10 @@ una pasada por hora desde el propio servicio (sin cron).
 - Lee la suscripción en la API de Paddle justo antes de enviar. Con una
   cancelación o pausa programada no hay aviso. El monto es el total que Paddle
   va a cobrar, con impuestos y descuentos.
-- Una fila por suscripción y fecha en `avisos_renovacion`: no se repite. Sin
-  `enviado_en`, se reintenta a partir de los 30 minutos.
+- Una fila por suscripción y día (Ciudad de México) en `avisos_renovacion`: no se
+  repite. Sin `enviado_en`, se reintenta a partir de los 30 minutos. Si Paddle
+  mueve la fecha, se avisa la nueva y el correo dice cuál sustituye; también si
+  regresa a una fecha ya avisada.
 - Va al correo con el que se pagó en Paddle; si no lo hay, al de GitHub.
 
 **Configurar en `/opt/ai-sdlc-backend/app/backend/.env`** (una sola vez):
@@ -202,8 +205,8 @@ una pasada por hora desde el propio servicio (sin cron).
 
 Después: `npm run migrate` (crea la tabla; idempotente) y
 `sudo systemctl restart ai-sdlc-api`. Sin las variables y con suscriptores
-activos, el servicio emite la alerta `aviso_renovacion` en cada pasada; llega a
-alguien solo si `ALERTAS_WEBHOOK_URL` está definida.
+activos, el servicio emite la alerta `aviso_renovacion` una vez al día (y al
+reiniciar); llega a alguien solo si `ALERTAS_WEBHOOK_URL` está definida.
 
 **Orden**: primero el backend, después las páginas. Fusionar en `main` publica
 las páginas; si se hace antes, prometen un correo que nadie manda.

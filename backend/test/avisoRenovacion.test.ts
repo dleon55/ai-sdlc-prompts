@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { armarCorreo, avisarRenovaciones, baseDePaddle, proximaRenovacion } from "../src/avisoRenovacion.ts";
+import {
+  armarCorreo, avisarRenovaciones, baseDePaddle, iniciarAvisosDeRenovacion, proximaRenovacion, unaVezAlDia,
+} from "../src/avisoRenovacion.ts";
+import { crearAlertador } from "../src/routes/webhooks/alertas.ts";
 import type { DetalleAlerta } from "../src/routes/webhooks/alertas.ts";
 
 const AHORA = new Date("2026-12-24T18:00:00Z");
@@ -69,6 +72,42 @@ test("el correo dice monto, fecha y como cancelar, en español e ingles", () => 
   assert.ok(yen.texto.includes("900 JPY"));
 });
 
+test("el servicio alerta una vez al dia, no cada hora, si faltan variables", async (t) => {
+  t.mock.timers.enable({ apis: ["setTimeout", "setInterval", "Date"], now: AHORA });
+  const mensajes: string[] = [];
+  // El alertador real, para que cuente tambien su propia ventana de una hora.
+  const alertar = crearAlertador({
+    webhookUrl: "https://alertas.example.test/x",
+    log: () => {},
+    fetchImpl: (async (_url: unknown, init?: RequestInit) => {
+      mensajes.push(String(init!.body));
+      return new Response("{}");
+    }) as typeof fetch,
+  });
+  const db = { query: async () => ({ rows: [{ id: "sub_1", email: "a@example.test" }] }) } as never;
+  iniciarAvisosDeRenovacion({ db, env: {}, alertar });
+  for (let hora = 0; hora < 47; hora += 1) {
+    // Los temporizadores reales se atrasan unos milisegundos.
+    t.mock.timers.tick(3_600_000 + 5);
+    await new Promise((r) => setImmediate(r));
+  }
+  assert.equal(mensajes.length, 2);
+  assert.match(mensajes[0]!, /PADDLE_API_KEY, RESEND_API_KEY, EMAIL_FROM/);
+});
+
+test("una alerta que no llego se repite; otro motivo no espera", async () => {
+  let resultado: "enviada" | "fallo_webhook" = "fallo_webhook";
+  let llamadas = 0;
+  const alertar = unaVezAlDia(async () => { llamadas += 1; return resultado; }, () => AHORA);
+  const alerta = (motivo: string) => alertar({ clave: "aviso_renovacion", detalle: { id: "sub_1", motivo } });
+  await alerta("a");
+  resultado = "enviada";
+  await alerta("a");
+  assert.equal(await alerta("a"), "deduplicada");
+  await alerta("b");
+  assert.equal(llamadas, 3);
+});
+
 // Vacia `subscriptions`: solo corre contra una base local de pruebas.
 const baseLocal = /@(localhost|127\.0\.0\.1|\[::1\])[:/]/.test(process.env.DATABASE_URL ?? "");
 
@@ -81,7 +120,7 @@ test("envio contra Postgres real", { skip: !baseLocal }, async (t) => {
   let paddle: Record<string, unknown> = {};
   let correoCliente: string | null = "paga@example.test";
   let resend: () => Response | Promise<Response> = () => new Response("{}");
-  let enviados: { llave: string; para: string }[] = [];
+  let enviados: { llave: string; para: string; texto: string }[] = [];
   let alertas: DetalleAlerta[] = [];
 
   const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
@@ -95,7 +134,8 @@ test("envio contra Postgres real", { skip: !baseLocal }, async (t) => {
     if (u.startsWith("https://sandbox-api.paddle.com/customers/")) return Response.json({ data: { email: correoCliente } });
     assert.equal(u, "https://api.resend.com/emails");
     const h = init!.headers as Record<string, string>;
-    enviados.push({ llave: h["Idempotency-Key"]!, para: JSON.parse(String(init!.body)).to[0] });
+    const cuerpo = JSON.parse(String(init!.body));
+    enviados.push({ llave: h["Idempotency-Key"]!, para: cuerpo.to[0], texto: cuerpo.text });
     return resend();
   }) as typeof fetch;
 
@@ -105,6 +145,7 @@ test("envio contra Postgres real", { skip: !baseLocal }, async (t) => {
       alertar: async ({ clave, detalle }) => {
         assert.equal(clave, "aviso_renovacion");
         alertas.push(detalle);
+        return "enviada";
       },
     });
 
@@ -147,6 +188,30 @@ test("envio contra Postgres real", { skip: !baseLocal }, async (t) => {
     paddle.sub_aviso_0 = suscripcion(60);
     await pasada(en(52));
     assert.equal(enviados.length, 2);
+  });
+
+  await t.test("la misma fecha a otra hora no es otro aviso", async () => {
+    await preparar(7);
+    await pasada();
+    paddle.sub_aviso_0 = suscripcion(7 + 1 / 24);
+    await pasada(en(1));
+    assert.equal(enviados.length, 1);
+  });
+
+  await t.test("si la fecha cambia avisa la nueva, y otra vez si regresa", async () => {
+    await preparar(7);
+    await pasada();
+    paddle.sub_aviso_0 = suscripcion(8);
+    await pasada(en(1));
+    paddle.sub_aviso_0 = suscripcion(7);
+    await Promise.all([pasada(en(2)), pasada(en(2))]);
+    await pasada(en(2.1));
+    assert.equal(enviados.length, 3);
+    assert.ok(!enviados[0]!.texto.includes("sustituye"));
+    assert.match(enviados[1]!.texto, /el 1 de enero de 2027\. Este aviso sustituye al anterior, que decía 31 de diciembre de 2026\./);
+    assert.match(enviados[2]!.texto, /el 31 de diciembre de 2026\. Este aviso sustituye al anterior, que decía 1 de enero de 2027\./);
+    // Con la llave del primero, Resend lo tomaria por repetido.
+    assert.equal(new Set(enviados.map((e) => e.llave)).size, 3);
   });
 
   await t.test("quien cancelo no recibe nada, aunque aqui siga activo", async () => {
