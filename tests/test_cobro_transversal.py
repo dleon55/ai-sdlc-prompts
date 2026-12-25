@@ -57,9 +57,9 @@ def test_legal_entity_is_the_single_source_of_identity():
     assert e["rfc"] == "LEGD870627K11"
     assert e["rfc"] in e["responsable"] and e["rfc"] in e["responsable_en"]
     assert e["nombre_comercial"] in e["responsable"]
-    # Sin domicilio hasta que el titular elija uno de notificaciones. No se
-    # inventa: las páginas lo omiten.
-    assert e["domicilio"] is None
+    # Elegido por el titular; el mismo texto que CotizaAI y WebAudit.
+    assert e["domicilio"] == (
+        "3a. Cerrada de José María Castorena 22, Cuajimalpa de Morelos, C.P. 05000, Ciudad de México")
     # 2026-11-03: privacidad se atiende en soporte@ (decision del titular).
     assert e["correo_privacidad"] == "soporte@lionsystems.com.mx"
     assert e["correo_privacidad"] == e["correo_soporte"]
@@ -97,6 +97,10 @@ def test_legal_pages_render_responsable_processors_and_date():
         html = paginas[slug]
         assert e["responsable"] in html
         assert e["responsable_en"] in html
+        assert ", con domicilio en " + e["domicilio"] in html
+        assert ", with address at " + e["domicilio"] in html
+    assert "un máximo de <strong>5 días hábiles</strong>" in paginas["reembolsos"]
+    assert "within <strong>5 business days</strong>" in paginas["reembolsos"]
     for slug in ("terminos", "privacidad", "reembolsos"):
         html = paginas[slug]
         # El aviso de privacidad tiene su propia fecha: cambiarlo no mueve la

@@ -6503,8 +6503,7 @@ def build_precios_page():
 #
 # El texto es deliberadamente minimo: nombre, RFC y nombre comercial, que son
 # hechos ciertos hoy. No describe el regimen fiscal (pendiente de confirmar con
-# contador) ni publica domicilio (el fiscal es particular y publicarlo es
-# irreversible); el contacto es LEGAL_CONTACT_EMAIL. Aprobado por el titular el
+# contador). Aprobado por el titular el
 # 2026-10-01. El mismo texto se publico ese dia en www.lionsystems.com.mx.
 #
 # El mismo patron ya existe en Form2PDF: `src/modules/legal/entity.ts`, un
@@ -6518,10 +6517,10 @@ LEGAL_ENTITY = {
     "nombre_comercial": "Lion Systems",
     "responsable": "David León Gómez (RFC LEGD870627K11), bajo el nombre comercial Lion Systems",
     "responsable_en": "David León Gómez (RFC LEGD870627K11), under the trade name Lion Systems",
-    # None hasta que el titular elija un domicilio de notificaciones (no
-    # el fiscal, que es particular y publicarlo es irreversible). Las
-    # paginas lo omiten en vez de publicar un marcador.
-    "domicilio": None,
+    # Domicilio para notificaciones y reclamos, elegido por el titular (numero
+    # confirmado el 2026-12-24). Es el mismo texto que publica CotizaAI en
+    # src/lib/legal/entity.ts: si cambia, cambia en todos los productos.
+    "domicilio": "3a. Cerrada de José María Castorena 22, Cuajimalpa de Morelos, C.P. 05000, Ciudad de México",
     "rfc": "LEGD870627K11",
     # 2026-11-03: las solicitudes de privacidad (derechos ARCO, revocacion,
     # dudas del aviso) se atienden en soporte@, el buzon que se vigila a
@@ -7021,6 +7020,7 @@ def build_terminos_page():
     reflejarlo -- presentarnos como el cobrador directo contradiría el
     recibo que el cliente efectivamente recibe."""
     mail = LEGAL_CONTACT_EMAIL
+    _dom_es, _dom_en = _domicilio_html()
     mensual, anual = precio_mensual_usd(), precio_anual_usd()
     if anual:
         precio_es = ('El plan Pro cuesta <strong>' + mensual + ' USD al mes</strong> o <strong>'
@@ -7060,10 +7060,10 @@ def build_terminos_page():
             'Quién opera este servicio', 'Who operates this service',
             [('p',
               f'AI-SDLC Pro es un producto de <strong>{LEGAL_ENTITY_NAME_ES}</strong> '
-              '(<a href="' + LIONSYSTEMS_HOME_CTA_URL + '" target="_blank" rel="noopener">lionsystems.com.mx</a>). '
+              '(<a href="' + LIONSYSTEMS_HOME_CTA_URL + '" target="_blank" rel="noopener">lionsystems.com.mx</a>)' + _dom_es + '. '
               f'Contacto: <a href="mailto:{mail}">{mail}</a>. Al usar el sitio o suscribirte aceptas estos términos.',
               f'AI-SDLC Pro is a product of <strong>{LEGAL_ENTITY_NAME_EN}</strong> '
-              '(<a href="' + LIONSYSTEMS_HOME_CTA_URL + '" target="_blank" rel="noopener">lionsystems.com.mx</a>). '
+              '(<a href="' + LIONSYSTEMS_HOME_CTA_URL + '" target="_blank" rel="noopener">lionsystems.com.mx</a>)' + _dom_en + '. '
               f'Contact: <a href="mailto:{mail}">{mail}</a>. By using the site or subscribing you accept these terms.')]
         )
         + _lg_section(
@@ -7437,10 +7437,17 @@ def build_reembolsos_page():
               'with the subject "Refund", describing the duplicate charge or the error. If you have the '
               'receipt number Paddle sent you, including it speeds things up.'),
              ('p',
-              'El reembolso lo ejecuta <strong>Paddle</strong>, que procesó el cobro original, hacia el mismo '
-              'método de pago que usaste. Cuándo se refleja el dinero depende de tu banco.',
-              'The refund is issued by <strong>Paddle</strong>, which processed the original charge, back to '
-              'the same payment method you used. When the money appears depends on your bank.')]
+              # Solo prometemos nuestra parte: el pago lo aprueba y lo hace Paddle.
+              'Si tu solicitud procede, le pedimos el reembolso a Paddle en un máximo de <strong>5 días '
+              'hábiles</strong> desde que la recibimos. Lo ejecuta <strong>Paddle</strong>, que procesó el '
+              'cobro original, hacia el mismo método de pago que usaste, en los plazos de '
+              'su <a href="https://www.paddle.com/legal/refund-policy" target="_blank" rel="noopener">política de '
+              'reembolsos</a>; tu banco puede tardar unos días más en mostrarlo.',
+              'If your request is eligible, we ask Paddle for the refund within <strong>5 business days</strong> '
+              'of receiving it. It is issued by <strong>Paddle</strong>, which processed the original charge, '
+              'back to the same payment method you used, within the times in its '
+              '<a href="https://www.paddle.com/legal/refund-policy" target="_blank" rel="noopener">refund '
+              'policy</a>; your bank may take a few more days to show it.')]
         )
         + _lg_section(
             'Cancelar la suscripción', 'Cancelling the subscription',

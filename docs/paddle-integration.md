@@ -108,6 +108,10 @@ error técnico comprobable, que se reembolsan íntegros); en México el precio
 publicado es el total con IVA incluido, en otros países Paddle incluye o suma
 el impuesto, Paddle emite el recibo y no se emite CFDI.
 
+Plazo prometido: pedir el reembolso a Paddle en un máximo de **5 días hábiles**
+desde que llega la solicitud. Paddle puede tardar hasta 14 días desde que lo
+aprueba ([política](https://www.paddle.com/legal/refund-policy), 3.2).
+
 Runbook del operador, en este orden:
 
 1. **Reembolsar**: Paddle → Transactions → la transacción → *Refund*
@@ -191,7 +195,7 @@ una pasada por hora desde el propio servicio (sin cron).
 
 | Variable | Valor |
 |---|---|
-| `PADDLE_API_KEY` | Paddle → Developer tools → Authentication → API keys. Solo `subscription.read` y `customer.read`. Las claves de Paddle caducan: anota la fecha. |
+| `PADDLE_API_KEY` | Paddle → My account → Settings → Authentication → API keys. Solo `subscription.read` y `customer.read`. Si Paddle responde 403, agrega `transaction.read`: el aviso pide `include=next_transaction`. Las claves caducan (90 días por omisión, un año como máximo): anota la fecha. |
 | `RESEND_API_KEY` | Clave de Resend con permiso de envío. |
 | `EMAIL_FROM` | Remitente de un dominio verificado en Resend. |
 | `ALERTAS_WEBHOOK_URL` | Destino de las alertas (§8). Aquí **no es opcional**: vacía, un aviso que falla solo queda en el registro del servicio y nadie se entera. |
