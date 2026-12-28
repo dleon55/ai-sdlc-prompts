@@ -7321,8 +7321,10 @@ def build_privacidad_page():
                'es útil y priorizar el que sigue.',
                '<strong>Registros del servidor:</strong> en cada visita, tu dirección IP, la fecha y hora, '
                'la dirección que pediste, la página desde la que llegaste y el tipo de navegador. Los '
-               'usamos para proteger el sitio contra abusos, corregir fallas y contar visitas, y se borran '
-               'alrededor de 9 días después.',
+               'usamos para proteger el sitio contra abusos, corregir fallas y contar visitas. El registro '
+               'de visitas se borra alrededor de 9 días después. El de fallas del servidor y solicitudes '
+               'rechazadas por exceso puede durar más: se borra conforme lo reemplazan registros más '
+               'recientes.',
                '<strong>Fallas de la página:</strong> si algo falla en tu navegador en la portada, la '
                'aplicación o precios, recibimos la página, el mensaje técnico del error, el archivo y la '
                'línea, y la familia y versión de tu navegador. Lo guardamos como conteo por día hasta 90 '
@@ -7348,8 +7350,9 @@ def build_privacidad_page():
                'is useful and what to prioritise next.',
                '<strong>Server logs:</strong> on each visit, your IP address, the date and time, the '
                'address you requested, the page you came from and your browser type. We use them to protect '
-               'the site against abuse, fix failures and count visits, and they are deleted after about 9 '
-               'days.',
+               'the site against abuse, fix failures and count visits. The visit log is deleted after about 9 '
+               'days. The log of server failures and requests rejected for exceeding limits may be kept '
+               'longer: it is deleted as newer records replace it.',
                '<strong>Page failures:</strong> if something fails in your browser on the home page, the '
                'app or pricing, we receive the page, the technical error message, the file and line, and '
                'your browser’s family and version. We keep it as a daily count for up to 90 days, without '

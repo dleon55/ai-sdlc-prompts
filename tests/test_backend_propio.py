@@ -134,3 +134,7 @@ def test_el_aviso_de_privacidad_declara_la_ip_de_los_registros():
     html = (RAIZ / "privacidad.html").read_text(encoding="utf-8")
     for texto in ("Registros del servidor:", "Server logs:", "Cloudflare"):
         assert texto in html, texto
+    # logrotate no rota un prompts.error.log vacío (notifempty): los 9 días
+    # solo se cumplen en el registro de visitas.
+    assert "El registro de visitas se borra alrededor de 9 días después." in html
+    assert "solicitudes rechazadas por exceso puede durar más" in html
