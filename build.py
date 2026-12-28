@@ -7316,7 +7316,8 @@ def build_privacidad_page():
                '<strong>Fallas de la página:</strong> si algo falla en tu navegador en la portada, la '
                'aplicación o precios, recibimos la página, el mensaje técnico del error, el archivo y la '
                'línea, y la familia y versión de tu navegador. Lo guardamos como conteo por día hasta 90 '
-               'días, sin tu usuario ni tu dirección IP, y quitamos del mensaje textos citados, correos y claves.',
+               'días, sin tu usuario ni tu dirección IP, y quitamos de forma automática '
+               'del mensaje textos citados, correos y claves.',
                '<strong>Retroalimentación:</strong> la calificación y el comentario que envíes al renovar '
                'tu periodo de prueba o al terminar este (se guardan aunque ya no proceda la renovación).',
                '<strong>Si te suscribes:</strong> el estado de tu suscripción (activa, cancelada, vencida) '
@@ -7337,7 +7338,8 @@ def build_privacidad_page():
                '<strong>Page failures:</strong> if something fails in your browser on the home page, the '
                'app or pricing, we receive the page, the technical error message, the file and line, and '
                'your browser’s family and version. We keep it as a daily count for up to 90 days, without '
-               'your user or IP address, and we strip quoted text, email addresses and keys from the message.',
+               'your user or IP address, and we automatically strip quoted text, email addresses and keys '
+               'from the message.',
                '<strong>Feedback:</strong> the rating and comment you submit when renewing your trial '
                'period or when it ends (kept even if the renewal no longer applies).',
                '<strong>If you subscribe:</strong> your subscription status (active, cancelled, expired) '

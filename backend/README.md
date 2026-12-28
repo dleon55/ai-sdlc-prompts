@@ -98,6 +98,8 @@ La portada, `/app` y `/precios.html` mandan a `POST /api/errores` cada error de
 JavaScript (`ERRORES_JS` en `build.py`), con un tope de 20 por visita. La tabla
 `errores_cliente` guarda conteos por día, sin IP, usuario ni cookie, y se purga
 a los 90 días. El mensaje se limpia en el navegador y otra vez en el servidor.
+nginx no registra esta ruta (`access_log off`), para que la IP tampoco quede
+en sus logs.
 
 Se despliega en este orden: `npm run migrate` (crea la tabla; idempotente),
 reiniciar el backend y publicar el sitio. Si el sitio sale antes, no se rompe
