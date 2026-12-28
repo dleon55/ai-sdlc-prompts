@@ -426,6 +426,66 @@ def test_no_horizontal_overflow_at_320px_viewport(app_url):
     )
 
 
+def test_browser_errors_are_reported_without_personal_data(app_url):
+    """Issue #293: el error llega con página y línea; nunca con cookies,
+    tokens, correos ni texto de la persona. Máximo 20 por visita."""
+    with sync_playwright() as p:
+        browser = _launch_browser(p)
+        context = browser.new_context()
+        page = context.new_page()
+        _instalar_backend_simulado(page)
+        recibidos = []
+
+        def recibir(route):
+            recibidos.append(route.request.post_data_json)
+            route.fulfill(status=204, body="")
+
+        page.route("**/api/errores", recibir)
+        # Playwright no expone el cuerpo de un Blob enviado con sendBeacon.
+        page.add_init_script("navigator.sendBeacon = undefined;")
+        page.goto(app_url)
+        page.wait_for_load_state("networkidle")
+        assert recibidos == [], f"la app falla al cargar: {recibidos}"
+        page.evaluate(
+            """() => {
+              document.cookie = 'ai_sdlc_session=cookie-secreta';
+              localStorage.setItem('prueba', 'proyecto-secreto');
+              const lanzar = (e) => setTimeout(() => { throw e; });
+              setTimeout(() => { noExisteEstaFuncion(); });
+              lanzar(new Error('fallo ' + document.cookie + ' de ana@empresa.com'));
+              lanzar(new Error('Bearer gho_16C7e42F292c6912E7710c838347Ae178B4a'));
+              lanzar('texto suelto proyecto-secreto');
+              setTimeout(() => JSON.parse('proyecto-secreto de Ana'));
+              Promise.reject(new TypeError("Cannot read properties of null (reading 'title')"));
+              Promise.reject({correo: 'ana@empresa.com'});
+            }"""
+        )
+        page.wait_for_timeout(500)
+        assert len(recibidos) == 7
+        todo = json.dumps(recibidos, ensure_ascii=False)
+        for secreto in ("secret", "ana@", "empresa", "gho_", "16C7", "Ana"):
+            assert secreto not in todo, f"se envió {secreto!r}: {todo}"
+        assert all(set(r) == {"p", "m", "f", "l"} and r["p"] == "/app" for r in recibidos)
+        mensajes = [r["m"] for r in recibidos]
+        assert "ReferenceError: noExisteEstaFuncion is not defined" in mensajes
+        assert "TypeError: Cannot read properties of null (reading 'title')" in mensajes
+
+        # Un error de un script del sitio trae su archivo y su línea.
+        page.route("**/falla.js", lambda r: r.fulfill(content_type="text/javascript", body="\n\nnoExiste();"))
+        page.evaluate("() => { const s = document.createElement('script'); s.src = '/falla.js'; document.head.append(s); }")
+        page.wait_for_timeout(300)
+        assert (recibidos[-1]["f"], recibidos[-1]["l"]) == ("/falla.js", 3)
+
+        page.evaluate("() => { for (let i = 0; i < 40; i++) setTimeout(() => { throw new Error('x'); }); }")
+        page.wait_for_timeout(500)
+        assert len(recibidos) == 20
+        page.reload()
+        page.evaluate("() => { setTimeout(() => { throw new Error('x'); }); }")
+        page.wait_for_timeout(300)
+        assert len(recibidos) == 20, "el tope es por visita, no por carga"
+        browser.close()
+
+
 def test_landing_mcp_buttons_do_not_overlap_on_mobile(app_url):
     """Los enlaces a npm y GitHub se encimaban a 375 px por ser inline."""
     with sync_playwright() as p:

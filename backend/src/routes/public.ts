@@ -3,6 +3,7 @@ import { pool } from "../db.ts";
 import { asincrono } from "../asincrono.ts";
 import { validarEvento } from "../eventos.ts";
 import { registrarPingMcp } from "../usoMcp.ts";
+import { registrarError } from "../errores.ts";
 
 // Rutas sin autenticacion. Ninguna de las dos expone datos de usuarios
 // individuales.
@@ -42,6 +43,13 @@ publicRouter.post("/eventos", asincrono(async (req, res) => {
       [ev.evento, ev.plan, ev.fuente],
     );
   }
+  res.status(204).end();
+}));
+
+// Errores de JavaScript del navegador (ver src/errores.ts). Siempre 204,
+// tambien si la base falla: registrarError no lanza.
+publicRouter.post("/errores", asincrono(async (req, res) => {
+  await registrarError(pool, req.body, req.get("user-agent") ?? "");
   res.status(204).end();
 }));
 

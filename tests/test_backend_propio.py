@@ -101,3 +101,16 @@ def test_la_portada_tiene_boton_de_inicio_de_sesion_visible():
     assert "signInWithGitHub('/app')" in BUILD, "desde la portada se entra directo a la app"
     assert "function renderLandingAuth()" in BUILD
     assert re.search(r"function renderAuthUI\(\) \{\n  renderLandingAuth\(\);", BUILD)
+
+
+def test_errores_del_navegador_sin_ip_en_logs():
+    """El aviso de privacidad dice que los errores se guardan sin la IP: nginx
+    no debe registrarla ni pasarla al backend."""
+    m = re.search(r"location = /api/errores \{(.*?)\n    \}", NGINX, re.S)
+    assert m, "falta location = /api/errores en nginx_prompts.conf"
+    cuerpo = m.group(1)
+    assert "access_log off;" in cuerpo
+    assert "error_log /dev/null;" in cuerpo
+    assert "X-Forwarded-For" not in cuerpo and "X-Real-IP" not in cuerpo
+    assert "limit_req zone=ai_sdlc_errores " in cuerpo
+    assert "zone=ai_sdlc_errores:" in NGINX
