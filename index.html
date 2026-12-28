@@ -1358,6 +1358,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
 }
 .landing-mcp h3 { font-size: 1.3rem; font-weight: 700; color: var(--tx); margin-bottom: .75rem; }
 .landing-mcp p { font-size: .85rem; color: var(--tx3); line-height: 1.6; margin-bottom: 1rem; }
+.landing-mcp p a { color: #a5b4fc; }
 .landing-mcp-code {
   text-align: left; background: var(--bg2); border: 1px solid var(--bdr);
   border-radius: 10px; padding: 1rem 1.2rem; margin: 0 auto 1rem;
@@ -1573,6 +1574,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
   }
 }</code></pre>
     <p>¿Quieres que tu agente siga el marco sin pedírselo cada vez? En la raíz de tu repositorio, corre <code>npx ai-sdlc-prompts-mcp init</code>: detecta tu stack (.NET, Node, React o Angular) y escribe las reglas en <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot y Cursor. Antes de cambiar un archivo que ya existe, te muestra la diferencia.</p>
+    <p>¿Trabajan en equipo? Agrega <code>--pr-check</code> y una GitHub Action comentará en cada PR si trae pruebas, issue enlazado, riesgos, nivel de autonomía y validación. Son reglas fijas, sin modelo de IA. <a href="/equipos.html">Ver un ejemplo</a>.</p>
     <p>Cada prompt llega con su contrato de operación: techo de autonomía, herramientas permitidas, criterios de detención y evidencia mínima. Por MCP importa más que en el navegador, porque ahí el agente ejecuta en vez de solo redactar.</p>
     <a class="landing-cta-secondary" href="https://www.npmjs.com/package/ai-sdlc-prompts-mcp" target="_blank" rel="noopener">Ver el paquete en npm ↗</a>
     <a class="landing-cta-secondary" href="https://github.com/dleon55/ai-sdlc-mcp" target="_blank" rel="noopener">Código fuente en GitHub ↗</a>

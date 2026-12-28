@@ -1358,6 +1358,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
 }
 .landing-mcp h3 { font-size: 1.3rem; font-weight: 700; color: var(--tx); margin-bottom: .75rem; }
 .landing-mcp p { font-size: .85rem; color: var(--tx3); line-height: 1.6; margin-bottom: 1rem; }
+.landing-mcp p a { color: #a5b4fc; }
 .landing-mcp-code {
   text-align: left; background: var(--bg2); border: 1px solid var(--bdr);
   border-radius: 10px; padding: 1rem 1.2rem; margin: 0 auto 1rem;
@@ -1573,6 +1574,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
   }
 }</code></pre>
     <p>Want your agent to follow the framework without asking every time? At the root of your repository, run <code>npx ai-sdlc-prompts-mcp init --lang en</code>: it detects your stack (.NET, Node, React or Angular) and writes the rules to <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot and Cursor. Before it changes a file that already exists, it shows you the diff.</p>
+    <p>Working as a team? Add <code>--pr-check</code> and a GitHub Action will comment on every PR saying whether it has tests, a linked issue, risks, an autonomy level and validation. Fixed rules, no AI model. <a href="/equipos.html">See an example</a>.</p>
     <p>Every prompt ships with its operating contract: autonomy ceiling, allowed tools, stop criteria and minimum evidence. Over MCP this matters more than in the browser, because there the agent executes instead of just drafting.</p>
     <a class="landing-cta-secondary" href="https://www.npmjs.com/package/ai-sdlc-prompts-mcp" target="_blank" rel="noopener">View the package on npm ↗</a>
     <a class="landing-cta-secondary" href="https://github.com/dleon55/ai-sdlc-mcp" target="_blank" rel="noopener">Source code on GitHub ↗</a>
