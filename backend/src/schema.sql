@@ -128,6 +128,22 @@ create table if not exists embudo_eventos_dia (
   primary key (dia, evento, plan, fuente)
 );
 
+-- ───────────────────────── errores_cliente ─────────────────────────
+-- Errores de JavaScript del navegador (POST /api/errores, ver
+-- src/errores.ts): contador por dia de Mexico. Sin IP, usuario, cookie ni
+-- user-agent completo; el mensaje llega limpio y recortado. Se borran a
+-- los 90 dias.
+create table if not exists errores_cliente (
+  dia        date not null,
+  pagina     text not null,
+  mensaje    text not null,
+  archivo    text not null default '',
+  linea      int  not null default 0,
+  navegador  text not null default '',
+  n          int  not null default 0,
+  primary key (dia, pagina, mensaje, archivo, linea, navegador)
+);
+
 -- ───────────────────────── uso del servidor MCP ─────────────────────────
 -- POST /api/mcp/ping (ver src/usoMcp.ts). Sin IP, usuario ni user-agent.
 -- mcp_instalaciones guarda sha256 del id aleatorio de cada instalacion,

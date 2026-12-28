@@ -175,6 +175,41 @@ GTAG_STUB_JS = (
 )
 
 
+# Errores de JavaScript del navegador -> POST /api/errores (issue #293). Va en
+# su propio <script>, antes que los demas, para alcanzar a ver sus fallas.
+# Privacidad: solo sale el mensaje de un Error de verdad, ya limpio; si lo que
+# se lanzo es un texto u objeto suelto, no se envia su contenido, porque puede
+# ser algo que escribio la persona. No lee cookies ni localStorage. El backend
+# limpia otra vez (backend/src/errores.ts). Tope: 20 por visita (pestana).
+# Ignora extensiones y scripts de otros sitios, que llegan sin detalle.
+ERRORES_JS = r"""(function(){
+var K="ls_errores",mem=0;
+function cupo(){var n=mem;try{n=Math.max(n,+sessionStorage.getItem(K)||0);}catch(e){}
+if(n>=20)return false;mem=n+1;try{sessionStorage.setItem(K,String(mem));}catch(e){}return true;}
+function limpio(m){return String(m).slice(0,1000)
+.replace(/"[^"]*"?|\u201c[^\u201d]*\u201d?|\u00ab[^\u00bb]*\u00bb?|`[^`]*`?/g,"[texto]")
+.replace(/'([^']*)'/g,function(t,x){return /^[A-Za-z_$][\w$]{0,29}$/.test(x)?t:"[texto]";})
+.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi,"[url]").replace(/\S+@\S+/g,"[correo]")
+.replace(/\b(bearer|basic)\s+\S+/gi,"$1 [oculto]").replace(/([\w.-]+)\s*=\s*[^\s;&,]+/g,"$1=[oculto]")
+.replace(/[\w.~+\/-]{25,}/g,"[oculto]").replace(/\d{5,}/g,"[num]").slice(0,160);}
+function pagina(){var p=location.pathname;
+if(/^\/app(\/|$)/.test(p)||location.hash.indexOf("#app")===0)return "/app";
+return p.replace(/index\.html$/,"")||"/";}
+function enviar(err,tipo,url,linea){try{
+var esError=err instanceof Error||(typeof DOMException!=="undefined"&&err instanceof DOMException);
+if(!url&&esError){var s=/((?:https?|[a-z-]*extension):\/\/[^\s()]+?):(\d+):\d+/.exec(err.stack||"");if(s){url=s[1];linea=+s[2];}}
+var f="";if(url){var u=new URL(url,location.href);if(!/^https?:$/.test(u.protocol))return;
+f=u.origin===location.origin?u.pathname:u.origin;}
+if(!cupo())return;
+var b=JSON.stringify({p:pagina(),m:esError?limpio(err.name+": "+err.message):tipo+" sin objeto Error",f:f,l:linea||0});
+if(navigator.sendBeacon&&navigator.sendBeacon("/api/errores",new Blob([b],{type:"application/json"})))return;
+fetch("/api/errores",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){});
+}catch(e){}}
+window.addEventListener("error",function(e){if(!e.filename&&!e.error)return;enviar(e.error,"error",e.filename,e.lineno);});
+window.addEventListener("unhandledrejection",function(e){enviar(e.reason,"promesa rechazada","",0);});
+})();"""
+
+
 def plan_cta_onclick(event, plan, source):
     """onclick de un CTA de plan en paginas que no definen pxTrack."""
     return ("if(typeof gtag==='function')gtag('event','" + event + "',"
@@ -6262,6 +6297,7 @@ def build_precios_page():
         '  <p class="px-foot fw-lang-es">¿Dudas o feedback? Escríbenos a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> o por ' + whatsapp_link("general", "es", "WhatsApp al " + WHATSAPP_VENTAS_VISIBLE, source="pricing_footer") + '.</p>\n'
         '  <p class="px-foot fw-lang-en">Questions or feedback? Email us at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> or message us on ' + whatsapp_link("general", "en", "WhatsApp at " + WHATSAPP_VENTAS_VISIBLE, source="pricing_footer") + '.</p>\n'
         '</main>\n'
+        '<script>' + ERRORES_JS + '</script>\n'
         '<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>\n'
         '<script async src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F"></script>\n'
         '<script>\n'
@@ -6564,8 +6600,8 @@ LEGAL_ENTITY = {
     # cambiaron.
     "actualizado": "14 de noviembre de 2026",
     "actualizado_en": "November 14, 2026",
-    "actualizado_privacidad": "18 de diciembre de 2026",
-    "actualizado_privacidad_en": "December 18, 2026",
+    "actualizado_privacidad": "28 de diciembre de 2026",
+    "actualizado_privacidad_en": "December 28, 2026",
 }
 
 # Alias derivados del dict: siguen siendo el nombre que usan las paginas y
@@ -7277,6 +7313,10 @@ def build_privacidad_page():
                'accedemos a tus repositorios.',
                '<strong>Uso del producto:</strong> qué prompts copias y cuándo, para saber qué contenido '
                'es útil y priorizar el que sigue.',
+               '<strong>Fallas de la página:</strong> si algo falla en tu navegador en la portada, la '
+               'aplicación o precios, recibimos la página, el mensaje técnico del error, el archivo y la '
+               'línea, y la familia y versión de tu navegador. Lo guardamos como conteo por día hasta 90 '
+               'días, sin tu usuario ni tu dirección IP, y quitamos del mensaje textos citados, correos y claves.',
                '<strong>Retroalimentación:</strong> la calificación y el comentario que envíes al renovar '
                'tu periodo de prueba o al terminar este (se guardan aunque ya no proceda la renovación).',
                '<strong>Si te suscribes:</strong> el estado de tu suscripción (activa, cancelada, vencida) '
@@ -7294,6 +7334,10 @@ def build_privacidad_page():
                'do not access your repositories.',
                '<strong>Product usage:</strong> which prompts you copy and when, so we know which content '
                'is useful and what to prioritise next.',
+               '<strong>Page failures:</strong> if something fails in your browser on the home page, the '
+               'app or pricing, we receive the page, the technical error message, the file and line, and '
+               'your browser’s family and version. We keep it as a daily count for up to 90 days, without '
+               'your user or IP address, and we strip quoted text, email addresses and keys from the message.',
                '<strong>Feedback:</strong> the rating and comment you submit when renewing your trial '
                'period or when it ends (kept even if the renewal no longer applies).',
                '<strong>If you subscribe:</strong> your subscription status (active, cancelled, expired) '
@@ -7974,6 +8018,7 @@ def build():
         # interacción del usuario, nunca durante la carga inicial, así que
         # nada se pierde y se saca de la ruta crítica de carga (issue:
         # performance de carga inicial).
+        '<script>' + ERRORES_JS + '</script>\n'
         '<script>' + GTAG_STUB_JS + 'gtag("js",new Date());gtag("config","G-C5JKYNZ62F");'
         'window.addEventListener("load",function(){var s=document.createElement("script");s.async=true;'
         's.src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F";document.head.appendChild(s);'
