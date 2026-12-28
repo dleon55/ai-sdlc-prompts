@@ -5,7 +5,7 @@
 <script>(function(){var k="AI_SDLC_language",l;try{var s=localStorage.getItem(k);if(s==="es"||s==="en")l=s;}catch(e){}if(!l){var n=((navigator.language||"")+"").split("-")[0].toLowerCase();l=(n==="en")?"en":"es";}document.documentElement.lang=l;document.documentElement.setAttribute("data-lang",l);})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aviso de privacidad — AI-SDLC Pro / Privacy Notice — AI-SDLC Pro</title>
-<meta name="description" content="Aviso de privacidad de AI-SDLC Pro: qué datos recabamos, encargados (Paddle, GitHub, Google Analytics, Google Cloud) y cómo ejercer tus derechos ARCO.">
+<meta name="description" content="Aviso de privacidad de AI-SDLC Pro: qué datos recabamos, encargados (Paddle, GitHub, Google Analytics, Google Cloud, Cloudflare) y cómo ejercer tus derechos ARCO.">
 <meta name="robots" content="index,follow">
 <meta name="theme-color" content="#0f172a">
 <link rel="canonical" href="https://prompts.lionsystems.com.mx/privacidad.html">
@@ -59,18 +59,20 @@ a{color:#a5b4fc;}
   <p class="fw-lang-en">To exercise your rights, withdraw your consent or ask anything about this notice, and also for product support, email <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>.</p>
   <h2><span class="fw-lang-es">Qué datos recabamos</span><span class="fw-lang-en">What data we collect</span></h2>
   <ul class="fw-lang-es">
-    <li><strong>Si no creas cuenta:</strong> tus proyectos, variables y progreso se guardan únicamente en el almacenamiento local de tu navegador y no nos los envías; solo recibimos métricas de uso agregadas y anónimas. No te identificamos.</li>
+    <li><strong>Si no creas cuenta:</strong> tus proyectos, variables y progreso se guardan únicamente en el almacenamiento local de tu navegador y no nos los envías; solo recibimos métricas de uso agregadas y anónimas, y los registros del servidor que se describen abajo. No te identificamos.</li>
     <li><strong>Al iniciar sesión con GitHub:</strong> tu identificador de usuario y tu correo electrónico, que GitHub nos comparte al autorizar. No obtenemos tu contraseña de GitHub ni accedemos a tus repositorios.</li>
     <li><strong>Uso del producto:</strong> qué prompts copias y cuándo, para saber qué contenido es útil y priorizar el que sigue.</li>
+    <li><strong>Registros del servidor:</strong> en cada visita, tu dirección IP, la fecha y hora, la dirección que pediste, la página desde la que llegaste y el tipo de navegador. Los usamos para proteger el sitio contra abusos, corregir fallas y contar visitas, y se borran alrededor de 9 días después.</li>
     <li><strong>Fallas de la página:</strong> si algo falla en tu navegador en la portada, la aplicación o precios, recibimos la página, el mensaje técnico del error, el archivo y la línea, y la familia y versión de tu navegador. Lo guardamos como conteo por día hasta 90 días, sin tu usuario ni tu dirección IP, y quitamos de forma automática del mensaje textos citados, correos y claves.</li>
     <li><strong>Retroalimentación:</strong> la calificación y el comentario que envíes al renovar tu periodo de prueba o al terminar este (se guardan aunque ya no proceda la renovación).</li>
     <li><strong>Si te suscribes:</strong> el estado de tu suscripción (activa, cancelada, vencida) y el identificador que nos da Paddle.</li>
     <li><strong>Servidor MCP (<code>ai-sdlc-prompts-mcp</code>):</strong> una vez al día por instalación, su versión, el sistema operativo y un identificador aleatorio que genera la propia instalación (no se deriva de tu equipo ni de tu usuario); guardamos solo su huella SHA-256 y conteos por día, sin dirección IP. Se desactiva con <code>AI_SDLC_MCP_TELEMETRY=0</code> o <code>DO_NOT_TRACK=1</code>.</li>
   </ul>
   <ul class="fw-lang-en">
-    <li><strong>If you do not create an account:</strong> your projects, variables and progress are stored only in your browser’s local storage and are not sent to us; we only receive aggregated, anonymous usage metrics. We do not identify you.</li>
+    <li><strong>If you do not create an account:</strong> your projects, variables and progress are stored only in your browser’s local storage and are not sent to us; we only receive aggregated, anonymous usage metrics and the server logs described below. We do not identify you.</li>
     <li><strong>When you sign in with GitHub:</strong> your user identifier and email address, which GitHub shares with us upon authorisation. We do not receive your GitHub password and do not access your repositories.</li>
     <li><strong>Product usage:</strong> which prompts you copy and when, so we know which content is useful and what to prioritise next.</li>
+    <li><strong>Server logs:</strong> on each visit, your IP address, the date and time, the address you requested, the page you came from and your browser type. We use them to protect the site against abuse, fix failures and count visits, and they are deleted after about 9 days.</li>
     <li><strong>Page failures:</strong> if something fails in your browser on the home page, the app or pricing, we receive the page, the technical error message, the file and line, and your browser’s family and version. We keep it as a daily count for up to 90 days, without your user or IP address, and we automatically strip quoted text, email addresses and keys from the message.</li>
     <li><strong>Feedback:</strong> the rating and comment you submit when renewing your trial period or when it ends (kept even if the renewal no longer applies).</li>
     <li><strong>If you subscribe:</strong> your subscription status (active, cancelled, expired) and the identifier Paddle gives us.</li>
@@ -100,12 +102,14 @@ a{color:#a5b4fc;}
     <li><strong>GitHub</strong> — únicamente como proveedor de identidad (OAuth) al iniciar sesión.</li>
     <li><strong>Google Analytics</strong> — métricas de uso agregadas del sitio.</li>
     <li><strong>Google Cloud</strong> — hospedaje del sitio, del servidor y de la base de datos donde viven tu cuenta y el estado de tu suscripción, en un servidor ubicado en México.</li>
+    <li><strong>Cloudflare</strong> — red por la que pasa el tráfico del sitio antes de llegar a nuestro servidor; para eso procesa tu dirección IP.</li>
   </ul>
   <ul class="fw-lang-en">
     <li><strong>Paddle</strong> — merchant of record: processes the payment, issues the receipt and applies taxes; we never see your card.</li>
     <li><strong>GitHub</strong> — solely as identity provider (OAuth) when you sign in.</li>
     <li><strong>Google Analytics</strong> — aggregated site usage metrics.</li>
     <li><strong>Google Cloud</strong> — hosting of the site, the server and the database holding your account and subscription status, on a server located in Mexico.</li>
+    <li><strong>Cloudflare</strong> — network that site traffic goes through before reaching our server; it processes your IP address to do so.</li>
   </ul>
   <h2><span class="fw-lang-es">Cookies y almacenamiento local</span><span class="fw-lang-en">Cookies and local storage</span></h2>
   <p class="fw-lang-es">Usamos el almacenamiento local de tu navegador para recordar tu idioma, tus proyectos y tu sesión. Google Analytics instala sus propias cookies de medición. Puedes borrar todo esto desde tu navegador; si lo haces, perderás la sesión y las preferencias guardadas.</p>
