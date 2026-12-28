@@ -2346,6 +2346,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
 }
 .landing-mcp h3 { font-size: 1.3rem; font-weight: 700; color: var(--tx); margin-bottom: .75rem; }
 .landing-mcp p { font-size: .85rem; color: var(--tx3); line-height: 1.6; margin-bottom: 1rem; }
+.landing-mcp p a { color: #a5b4fc; }
 .landing-mcp-code {
   text-align: left; background: var(--bg2); border: 1px solid var(--bdr);
   border-radius: 10px; padding: 1rem 1.2rem; margin: 0 auto 1rem;
@@ -5910,6 +5911,7 @@ def get_landing_html(n, lang='es'):
         f'    <p>{ls["mcp_subtitle"].format(n=n)}</p>\n'
         f'    <pre class="landing-mcp-code"><code>{MCP_CONFIG_SNIPPET_HTML}</code></pre>\n'
         f'    <p>{ls["mcp_init"]}</p>\n'
+        f'    <p>{ls["mcp_pr"]}</p>\n'
         f'    <p>{ls["mcp_contract"]}</p>\n'
         f'    <a class="landing-cta-secondary" href="{MCP_NPM_URL}" target="_blank" rel="noopener">{ls["mcp_link"]} \u2197</a>\n'
         f'    <a class="landing-cta-secondary" href="{MCP_REPO_URL}" target="_blank" rel="noopener">{ls["mcp_repo_link"]} \u2197</a>\n'
@@ -6782,14 +6784,22 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actual
 
 def _lg_section(h_es, h_en, blocks):
     """Una sección: encabezado bilingüe + bloques. Cada bloque es
-    ('p'|'ul', contenido_es, contenido_en); para 'ul' el contenido es
-    una lista de <li>."""
+    ('p'|'ul'|'box', contenido_es, contenido_en); para 'ul' el contenido es
+    una lista de <li>; para 'box', un recuadro: título y luego sus <li>."""
     out = ('  <h2><span class="fw-lang-es">' + h_es + '</span>'
            '<span class="fw-lang-en">' + h_en + '</span></h2>\n')
     for kind, es, en in blocks:
         if kind == 'p':
             out += ('  <p class="fw-lang-es">' + es + '</p>\n'
                     '  <p class="fw-lang-en">' + en + '</p>\n')
+        elif kind == 'box':
+            for lang, items in (('es', es), ('en', en)):
+                out += ('  <div class="lg-box fw-lang-' + lang + '">\n'
+                        '    <p><strong>' + items[0] + '</strong></p>\n'
+                        '    <ul style="list-style:none;margin:0;overflow-wrap:anywhere;">\n')
+                for item in items[1:]:
+                    out += '      <li>' + item + '</li>\n'
+                out += '    </ul>\n  </div>\n'
         else:
             out += '  <ul class="fw-lang-es">\n'
             for item in es:
@@ -6882,6 +6892,44 @@ def build_equipos_page():
                   'Ustedes solo ponen el issue, el repositorio y la rama.',
                   'For legacy code, add <code>02-02-analisis-tecnico</code> between steps 1 and 2. '
                   'You only provide the issue, the repository and the branch.'),
+        ])
+        + _lg_section('Que cada PR lo demuestre: el revisor de PR', 'Every PR shows it: the PR check', [
+            ('p', 'Una GitHub Action gratuita deja un solo comentario en cada PR, que se actualiza, y dice si trae pruebas, issue enlazado, '
+                  'riesgos, nivel de autonomía de la IA y comandos de validación. Así se ve en un PR incompleto:',
+                  'A free GitHub Action leaves a single comment on every PR, kept up to date, saying whether it has tests, a linked issue, '
+                  'risks, the AI autonomy level and validation commands. This is what an incomplete PR looks like:'),
+            ('box', [
+                'AI-SDLC: faltan 2 puntos del contrato de operación',
+                '❌ <strong>Pruebas:</strong> cambia código sin agregar ni ampliar pruebas: <code>src/pagos.js</code>',
+                '✅ <strong>Issue enlazado:</strong> #12. Si el alcance coincide lo decide quien revisa',
+                '✅ <strong>Riesgos:</strong> declarados en la descripción',
+                '✅ <strong>Autonomía:</strong> declarada: A2',
+                '❌ <strong>Validación:</strong> sin marcar: <code>npm test</code>',
+            ], [
+                'AI-SDLC: 2 operating contract items are missing',
+                '❌ <strong>Tests:</strong> changes code without adding or extending tests: <code>src/payments.js</code>',
+                '✅ <strong>Linked issue:</strong> #12. Whether the scope matches is up to the reviewer',
+                '✅ <strong>Risks:</strong> declared in the description',
+                '✅ <strong>Autonomy:</strong> declared: A2',
+                '❌ <strong>Validation:</strong> not checked: <code>npm test</code>',
+            ]),
+            ('p', 'Se instala en la raíz del repositorio con <code>npx ai-sdlc-prompts-mcp@latest init --pr-check</code>, que también crea la plantilla de PR.',
+                  'Install it at the root of the repository with <code>npx ai-sdlc-prompts-mcp@latest init --lang en --pr-check</code>, which also creates the PR template.'),
+            ('ul', [
+                '<strong>Avisa o marca error:</strong> empieza solo comentando. Con <code>mode: enforce</code> el job falla si falta algo; '
+                'para impedir la fusión, márquenlo como obligatorio en la protección de la rama.',
+                '<strong>Sin modelo de IA:</strong> son reglas fijas. No descarga su código y solo llama a la API de GitHub.',
+                '<strong>Lo que no hace:</strong> no corre los comandos ni juzga la calidad de las pruebas. Riesgos, autonomía y validación '
+                'son lo que declara el autor; la revisión humana sigue siendo necesaria.',
+            ], [
+                '<strong>Warns or fails:</strong> it starts by only commenting. With <code>mode: enforce</code> the job fails if something is missing; '
+                'to block merging, mark it as required in your branch protection.',
+                '<strong>No AI model:</strong> these are fixed rules. It does not download your code and only calls the GitHub API.',
+                '<strong>What it does not do:</strong> it does not run the commands or judge test quality. Risks, autonomy and validation '
+                'are what the author declares; human review is still needed.',
+            ]),
+            ('p', '<a href="' + MCP_REPO_URL + '#readme" target="_blank" rel="noopener">Código y documentación en GitHub</a>.',
+                  '<a href="' + MCP_REPO_URL + '#readme" target="_blank" rel="noopener">Code and documentation on GitHub</a>.'),
         ])
         + _lg_section('Lo que cambia por stack', 'What changes per stack', [
             ('p', 'Los prompts son los mismos en todos los lenguajes; así el equipo entero trabaja con las mismas reglas. '

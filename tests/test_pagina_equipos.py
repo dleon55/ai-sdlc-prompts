@@ -85,3 +85,13 @@ def test_workflow_has_no_literal_backslash_n_in_shell_lines():
     dejo a scp buscando un archivo llamado n y tumbo deploy-gcp."""
     for i, linea in enumerate(WORKFLOW.splitlines(), 1):
         assert " \\n " not in linea, f"deploy.yml:{i} tiene una barra-n literal"
+
+
+def test_pr_check_announced_with_its_limits_in_both_languages():
+    html = build.build_equipos_page()
+    assert "npx ai-sdlc-prompts-mcp@latest init --pr-check" in html
+    assert "npx ai-sdlc-prompts-mcp@latest init --lang en --pr-check" in html
+    assert "no corre los comandos" in html and "does not run the commands" in html
+    for rel in ("index.html", "en/index.html"):
+        portada = (ROOT / rel).read_text(encoding="utf-8")
+        assert portada.count("<code>--pr-check</code>") == 1, rel
