@@ -426,6 +426,26 @@ def test_no_horizontal_overflow_at_320px_viewport(app_url):
     )
 
 
+def test_landing_mcp_buttons_do_not_overlap_on_mobile(app_url):
+    """Los enlaces a npm y GitHub se encimaban a 375 px por ser inline."""
+    with sync_playwright() as p:
+        browser = _launch_browser(p)
+        page = browser.new_context(viewport={"width": 375, "height": 812}).new_page()
+        _instalar_backend_simulado(page)
+        for ruta in ("/index.html", "/en/index.html"):
+            page.goto(app_url.replace("/index.html#app", ruta), wait_until="domcontentloaded")
+            cajas = page.locator("#mcp a.landing-cta-secondary").evaluate_all(
+                "els => els.map(e => { const r = e.getBoundingClientRect();"
+                " return {x: r.left, y: r.top, r: r.right, b: r.bottom, lineas: e.getClientRects().length}; })"
+            )
+            assert len(cajas) == 2, ruta
+            a, b = cajas
+            assert a["lineas"] == b["lineas"] == 1, f"{ruta}: un botón se parte en dos renglones"
+            assert a["b"] <= b["y"] or a["r"] <= b["x"], f"{ruta}: botones encimados {cajas}"
+            assert all(0 <= c["x"] and c["r"] <= 375 for c in cajas), f"{ruta}: se sale de la pantalla"
+        browser.close()
+
+
 def test_dismissing_onboarding_with_close_button_persists_across_reload(app_url):
     """Cerrar el onboarding con el botón 'X' debe descartarlo permanentemente,
     igual que 'No volver a mostrar' (antes solo ese enlace persistía el
