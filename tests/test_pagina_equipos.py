@@ -95,3 +95,26 @@ def test_pr_check_announced_with_its_limits_in_both_languages():
     for rel in ("index.html", "en/index.html"):
         portada = (ROOT / rel).read_text(encoding="utf-8")
         assert portada.count("<code>--pr-check</code>") == 1, rel
+
+
+def test_servicio_con_precio_antes_del_resto_y_en_precios():
+    """El servicio es lo que puede dar el primer cobro: va arriba, con precio,
+    alcance y pago, y precios.html dice la misma cifra."""
+    html = build.build_equipos_page()
+    assert html.index("$18,000 MXN + IVA") < html.index("El problema")
+    for texto in ("MXN $18,000 + VAT", "hasta 10 desarrolladores", "50 % al empezar y 50 % al entregar",
+                  "primeros 10 pull requests", "Sin juntas"):
+        assert texto in html, texto
+    precios = build.build_precios_page()
+    assert "$18,000 MXN + IVA" in precios and "MXN $18,000 + VAT" in precios
+
+
+def test_equipos_mide_solo_en_el_backend_propio():
+    """Visita y clic usan eventos que el backend ya acepta; sin Google."""
+    html = build.build_equipos_page()
+    eventos = (ROOT / "backend" / "src" / "eventos.ts").read_text(encoding="utf-8")
+    assert "gtag('event','landing_view',{source:'equipos'})" in html
+    assert html.count("source:'equipos_servicio'") == 2 and "utm_plan:'enterprise'" in html
+    for evento in ("landing_view", "whatsapp_click"):
+        assert '"' + evento + '"' in eventos
+    assert "googletagmanager" not in html

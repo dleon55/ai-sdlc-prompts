@@ -71,6 +71,10 @@ WHATSAPP_MENSAJES = {
         "es": "Hola, tengo una duda sobre AI-SDLC Pro para mi equipo",
         "en": "Hi, I have a question about AI-SDLC Pro for my team",
     },
+    "servicio": {
+        "es": "Hola, me interesa que instalen AI-SDLC en mi equipo (servicio de 2 semanas)",
+        "en": "Hi, I am interested in having AI-SDLC set up for my team (2-week service)",
+    },
     "general": {
         "es": "Hola, tengo una duda sobre AI-SDLC Pro, la biblioteca de prompts",
         "en": "Hi, I have a question about AI-SDLC Pro, the prompt library",
@@ -78,15 +82,16 @@ WHATSAPP_MENSAJES = {
 }
 
 
-def whatsapp_link(tema, lang, texto, source=None, clase=""):
+def whatsapp_link(tema, lang, texto, source=None, clase="", plan="pro"):
     """Enlace al WhatsApp de ventas con el mensaje de `tema` en `lang`.
 
     `source` cuenta el clic (whatsapp_click) en las paginas que cargan gtag;
-    las legales y equipos.html no miden nada y no lo pasan.
+    las legales no miden nada y no lo pasan. equipos.html solo cuenta en el
+    backend propio (GTAG_STUB_JS sin gtag.js): no manda nada a Google.
     """
     url = f"https://wa.me/{WHATSAPP_VENTAS_NUMERO}?text=" + quote(WHATSAPP_MENSAJES[tema][lang], safe="")
     clases = ("wa-link " + clase).strip()
-    onclick = f' onclick="{plan_cta_onclick("whatsapp_click", "pro", source)}"' if source else ""
+    onclick = f' onclick="{plan_cta_onclick("whatsapp_click", plan, source)}"' if source else ""
     return f'<a class="{clases}" href="{url}" target="_blank" rel="noopener"{onclick}>{texto}</a>'
 
 
@@ -6288,6 +6293,8 @@ def build_precios_page():
         '  </div>\n'
         '  <div class="px-card">\n'
         '    <h2><span class="fw-lang-es">¿Necesitas implementación empresarial?</span><span class="fw-lang-en">Need enterprise implementation?</span></h2>\n'
+        '    <p class="fw-lang-es"><a href="/equipos.html">Reglas de IA para su equipo en 2 semanas</a>: $' + SERVICIO_EQUIPO_PRECIO_MXN + ' MXN + IVA, hasta ' + str(SERVICIO_EQUIPO_MAX_DEVS) + ' desarrolladores.</p>\n'
+        '    <p class="fw-lang-en"><a href="/equipos.html">AI rules for your team in 2 weeks</a>: MXN $' + SERVICIO_EQUIPO_PRECIO_MXN + ' + VAT, up to ' + str(SERVICIO_EQUIPO_MAX_DEVS) + ' developers.</p>\n'
         '    <p class="fw-lang-es">Lion Systems ofrece auditoría de arquitectura, implementación y soporte especializado bajo cotización.</p>\n'
         '    <p class="fw-lang-en">Lion Systems provides architecture audits, implementation, and specialized support by quotation.</p>\n'
         '    <a class="px-cta" href="' + lionsystems_audit_cta_url("pricing") + '" target="_blank" rel="noopener" onclick="pxTrack(\'b2b_audit_cta_click\',' + plan_event_params("enterprise", "pricing") + ');"><span class="fw-lang-es">Solicitar auditoría</span><span class="fw-lang-en">Request an audit</span></a>\n'
@@ -6703,7 +6710,7 @@ LEGAL_OUTPUT_FILES = {
 }
 
 
-def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actualizado=True, whatsapp_tema="general"):
+def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actualizado=True, whatsapp_tema="general", script_medicion=""):
     # actualizado: True = fecha general de LEGAL_ENTITY; (es, en) = fecha
     # propia del documento; False = sin fecha.
     fecha_es, fecha_en = actualizado if isinstance(actualizado, tuple) else (LEGAL_LAST_UPDATED_ES, LEGAL_LAST_UPDATED_EN)
@@ -6816,6 +6823,7 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actual
         '  try{localStorage.setItem(LG_I18N_KEY,n);}catch(e){}\n'
         '}\n'
         '</script>\n'
+        + script_medicion +
         '</body>\n</html>\n'
     )
 
@@ -6862,6 +6870,12 @@ EQUIPOS_RUTA_PROMPTS = (
 )
 
 
+# Servicio de implantacion. Precio aprobado por David el 9-dic-2026; para mas
+# de 10 desarrolladores lo cotiza el. Es de Lion Systems, no pasa por Paddle.
+SERVICIO_EQUIPO_PRECIO_MXN = "18,000"
+SERVICIO_EQUIPO_MAX_DEVS = 10
+
+
 def _usd_por_personas(mensual, personas):
     """Total mensual de Pro para un equipo, sin decimales si es entero."""
     total = float(mensual) * personas
@@ -6882,11 +6896,39 @@ def build_equipos_page():
     mail = LEGAL_CONTACT_EMAIL
     contacto = '<a href="mailto:' + mail + '?subject=AI-SDLC%20para%20equipos">' + mail + '</a>'
     r = EQUIPOS_RUTA_PROMPTS
+    devs = str(SERVICIO_EQUIPO_MAX_DEVS)
     cuerpo = (
         '  <p class="fw-lang-es">' + n + ' prompts en español con contrato de operación, para que '
         'Copilot, Claude Code o Cursor trabajen igual en cada desarrollador y en cada etapa del ciclo de software.</p>\n'
         '  <p class="fw-lang-en">' + n + ' prompts with an operating contract, so Copilot, Claude Code or Cursor '
         'work the same way for every developer and at every stage of the software lifecycle.</p>\n'
+        + _lg_section('Se lo dejamos funcionando en 2 semanas', 'We set it up for you in 2 weeks', [
+            ('box', [
+                '$' + SERVICIO_EQUIPO_PRECIO_MXN + ' MXN + IVA, para equipos de hasta ' + devs + ' desarrolladores',
+                '<strong>Semana 1:</strong> instalamos en uno de sus repositorios las reglas para Copilot, Claude Code o Cursor, '
+                'ajustadas a su stack, y la ruta de 5 prompts. Les dejamos una guía de una página.',
+                '<strong>Semana 2:</strong> revisamos sus primeros 10 pull requests hechos con IA contra esas reglas y les '
+                'mandamos los comentarios por escrito.',
+                '<strong>Al final:</strong> un reporte con qué se usó, qué pasó la revisión y qué conviene ajustar.',
+                '<strong>Pago:</strong> 50 % al empezar y 50 % al entregar el reporte.',
+                '<strong>Sin juntas:</strong> todo por escrito y en sus pull requests.',
+            ], [
+                'MXN $' + SERVICIO_EQUIPO_PRECIO_MXN + ' + VAT, for teams of up to ' + devs + ' developers',
+                '<strong>Week 1:</strong> in one of your repositories we set up the rules for Copilot, Claude Code or Cursor, '
+                'tailored to your stack, and the 5-prompt route. You also get a one-page guide.',
+                '<strong>Week 2:</strong> we review your first 10 AI-assisted pull requests against those rules and send you '
+                'written comments.',
+                '<strong>At the end:</strong> a report on what was used, what passed review and what to adjust.',
+                '<strong>Payment:</strong> 50% to start and 50% when the report is delivered.',
+                '<strong>No meetings:</strong> everything in writing and in your pull requests.',
+            ]),
+            ('p', whatsapp_link("servicio", "es", "Pedir el servicio por WhatsApp", source="equipos_servicio", plan="enterprise")
+                  + ' o por correo a ' + contacto + ', con su stack y cuántos desarrolladores son.',
+                  whatsapp_link("servicio", "en", "Request the service on WhatsApp", source="equipos_servicio", plan="enterprise")
+                  + ' or by email at ' + contacto + ', with your stack and team size.'),
+            ('p', '¿Son más de ' + devs + '? Díganos cuántos y les cotizamos.',
+                  'More than ' + devs + '? Tell us how many and we will send a quote.'),
+        ])
         + _lg_section('El problema', 'The problem', [
             ('p', 'Cada desarrollador le pide distinto al agente. El resultado depende de quién escribió el prompt, '
                   'y nadie puede revisar con qué reglas trabajó la IA: qué tocó, qué dejó de probar, cuándo debió detenerse.',
@@ -7018,8 +7060,8 @@ def build_equipos_page():
                 'personalización por prompt y resultados de IA guardados. Cada persona entra con GitHub y tiene 1 semana '
                 'de prueba sin tarjeta, renovable una vez. Por ejemplo: 5 personas, ' + _usd_por_personas(mensual, 5)
                 + ' USD al mes; 10 personas, ' + _usd_por_personas(mensual, 10) + ' USD al mes.',
-                '<strong>Implementación de Lion Systems: bajo cotización.</strong> Reglas para sus agentes, integración '
-                'con su repositorio y su CI, y acompañamiento del equipo.',
+                '<strong>Servicio de 2 semanas: $' + SERVICIO_EQUIPO_PRECIO_MXN + ' MXN + IVA</strong>, hasta ' + devs + ' desarrolladores. '
+                'Lo presta y lo cobra Lion Systems, aparte de Pro. Otros alcances, bajo cotización.',
             ], [
                 '<strong>Free:</strong> all ' + n + ' prompts, unlimited and without an account, for the whole team. '
                 '1 active project with variables, checklist and guided mode.',
@@ -7027,10 +7069,10 @@ def build_equipos_page():
                 'per-prompt personalization and saved AI outputs. Each person signs in with GitHub and gets a 1-week '
                 'trial with no card, renewable once. For example: 5 people, ' + _usd_por_personas(mensual, 5)
                 + ' USD per month; 10 people, ' + _usd_por_personas(mensual, 10) + ' USD per month.',
-                '<strong>Lion Systems implementation: by quotation.</strong> Rules for your agents, integration with '
-                'your repository and CI, and team onboarding.',
+                '<strong>2-week service: MXN $' + SERVICIO_EQUIPO_PRECIO_MXN + ' + VAT</strong>, up to ' + devs + ' developers. '
+                'Provided and charged by Lion Systems, separately from Pro. Other scopes, by quotation.',
             ]),
-            ('p', NOTA_IMPUESTOS_ES, NOTA_IMPUESTOS_EN),
+            ('p', 'Sobre el plan Pro: ' + NOTA_IMPUESTOS_ES, 'About the Pro plan: ' + NOTA_IMPUESTOS_EN),
             ('p', '¿Dudas sobre el plan para su equipo? ' + whatsapp_link("equipo", "es", "Escríbannos por WhatsApp"),
                   'Questions about the plan for your team? ' + whatsapp_link("equipo", "en", "Message us on WhatsApp")),
         ])
@@ -7067,6 +7109,7 @@ def build_equipos_page():
         cuerpo,
         actualizado=False,
         whatsapp_tema="equipo",
+        script_medicion="<script>" + GTAG_STUB_JS + "gtag('event','landing_view',{source:'equipos'});</script>\n",
     )
 
 
