@@ -19,6 +19,7 @@ No requiere paso de build: corre con el *type stripping* nativo de Node
 | `GET/POST/PUT /api/projects` · `DELETE /api/projects/:id` | sí | Proyectos del usuario |
 | `GET/PUT /api/project-prompt-state` | sí | Progreso por proyecto y prompt |
 | `POST /api/prompt-stats/track` | — | Contador de copias |
+| `POST /api/errores` | — | Errores de JavaScript del navegador: `{p, m, f, l}`, siempre 204. Ver `src/errores.ts` y «Errores del navegador» abajo |
 | `POST /api/mcp/ping` | — | Conteo anónimo del servidor MCP: `{v, os, id}`, siempre 204. Ver `src/usoMcp.ts` y «Uso del servidor MCP» abajo |
 | `GET /api/founding/spots-left` | — | Plazas del programa Fundador |
 | `POST /api/webhooks/paddle` | firma HMAC | Eventos de suscripción de Paddle |
@@ -92,6 +93,33 @@ pero la cifra es un indicador, no una auditoría. El número que importa es
 5. Hasta que esto esté desplegado, el servidor MCP 1.1.0 recibe 404 y lo
    ignora en silencio: se puede publicar en cualquier orden, pero los conteos
    empiezan cuando el receptor exista.
+
+## Errores del navegador
+
+La portada, `/app` y `/precios.html` mandan a `POST /api/errores` cada error de
+JavaScript (`ERRORES_JS` en `build.py`), con un tope de 20 por visita. La tabla
+`errores_cliente` guarda conteos por día, sin IP, usuario ni cookie, y se purga
+a los 90 días. El mensaje se limpia en el navegador y otra vez en el servidor.
+nginx no registra esta ruta (`access_log off`), para que la IP tampoco quede
+en sus logs.
+
+Se despliega en este orden: `npm run migrate` (crea la tabla; idempotente),
+reiniciar el backend y publicar el sitio. Si el sitio sale antes, no se rompe
+nada: los errores se pierden hasta que exista la ruta.
+
+Medición diaria («errores del navegador: N»), en solo lectura:
+
+```sql
+select dia, sum(n) as errores, count(*) as distintos
+from errores_cliente
+where dia >= (now() at time zone 'America/Mexico_City')::date - 7 and navegador <> 'robot'
+group by dia order by dia;
+
+select pagina, mensaje, archivo, linea, navegador, n
+from errores_cliente
+where dia = (now() at time zone 'America/Mexico_City')::date - 1
+order by n desc limit 10;
+```
 
 ## Levantarlo en local
 

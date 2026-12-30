@@ -91,6 +91,43 @@ a{color:#a5b4fc;}
   </ul>
   <p class="fw-lang-es">Para código heredado, agreguen <code>02-02-analisis-tecnico</code> entre el paso 1 y el 2. Ustedes solo ponen el issue, el repositorio y la rama.</p>
   <p class="fw-lang-en">For legacy code, add <code>02-02-analisis-tecnico</code> between steps 1 and 2. You only provide the issue, the repository and the branch.</p>
+  <h2><span class="fw-lang-es">Que cada PR lo demuestre: el revisor de PR</span><span class="fw-lang-en">Every PR shows it: the PR check</span></h2>
+  <p class="fw-lang-es">Una GitHub Action gratuita deja un solo comentario en cada PR, que se actualiza, y dice si trae pruebas, issue enlazado, riesgos, nivel de autonomía de la IA y comandos de validación. Así se ve en un PR incompleto:</p>
+  <p class="fw-lang-en">A free GitHub Action leaves a single comment on every PR, kept up to date, saying whether it has tests, a linked issue, risks, the AI autonomy level and validation commands. This is what an incomplete PR looks like:</p>
+  <div class="lg-box fw-lang-es">
+    <p><strong>AI-SDLC: faltan 2 puntos del contrato de operación</strong></p>
+    <ul style="list-style:none;margin:0;overflow-wrap:anywhere;">
+      <li>❌ <strong>Pruebas:</strong> cambia código sin agregar ni ampliar pruebas: <code>src/pagos.js</code></li>
+      <li>✅ <strong>Issue enlazado:</strong> #12. Si el alcance coincide lo decide quien revisa</li>
+      <li>✅ <strong>Riesgos:</strong> declarados en la descripción</li>
+      <li>✅ <strong>Autonomía:</strong> declarada: A2</li>
+      <li>❌ <strong>Validación:</strong> sin marcar: <code>npm test</code></li>
+    </ul>
+  </div>
+  <div class="lg-box fw-lang-en">
+    <p><strong>AI-SDLC: 2 operating contract items are missing</strong></p>
+    <ul style="list-style:none;margin:0;overflow-wrap:anywhere;">
+      <li>❌ <strong>Tests:</strong> changes code without adding or extending tests: <code>src/payments.js</code></li>
+      <li>✅ <strong>Linked issue:</strong> #12. Whether the scope matches is up to the reviewer</li>
+      <li>✅ <strong>Risks:</strong> declared in the description</li>
+      <li>✅ <strong>Autonomy:</strong> declared: A2</li>
+      <li>❌ <strong>Validation:</strong> not checked: <code>npm test</code></li>
+    </ul>
+  </div>
+  <p class="fw-lang-es">Se instala en la raíz del repositorio con <code>npx ai-sdlc-prompts-mcp@latest init --pr-check</code>, que también crea la plantilla de PR.</p>
+  <p class="fw-lang-en">Install it at the root of the repository with <code>npx ai-sdlc-prompts-mcp@latest init --lang en --pr-check</code>, which also creates the PR template.</p>
+  <ul class="fw-lang-es">
+    <li><strong>Avisa o marca error:</strong> empieza solo comentando. Con <code>mode: enforce</code> el job falla si falta algo; para impedir la fusión, márquenlo como obligatorio en la protección de la rama.</li>
+    <li><strong>Sin modelo de IA:</strong> son reglas fijas. No descarga su código y solo llama a la API de GitHub.</li>
+    <li><strong>Lo que no hace:</strong> no corre los comandos ni juzga la calidad de las pruebas. Riesgos, autonomía y validación son lo que declara el autor; la revisión humana sigue siendo necesaria.</li>
+  </ul>
+  <ul class="fw-lang-en">
+    <li><strong>Warns or fails:</strong> it starts by only commenting. With <code>mode: enforce</code> the job fails if something is missing; to block merging, mark it as required in your branch protection.</li>
+    <li><strong>No AI model:</strong> these are fixed rules. It does not download your code and only calls the GitHub API.</li>
+    <li><strong>What it does not do:</strong> it does not run the commands or judge test quality. Risks, autonomy and validation are what the author declares; human review is still needed.</li>
+  </ul>
+  <p class="fw-lang-es"><a href="https://github.com/dleon55/ai-sdlc-mcp#readme" target="_blank" rel="noopener">Código y documentación en GitHub</a>.</p>
+  <p class="fw-lang-en"><a href="https://github.com/dleon55/ai-sdlc-mcp#readme" target="_blank" rel="noopener">Code and documentation on GitHub</a>.</p>
   <h2><span class="fw-lang-es">Lo que cambia por stack</span><span class="fw-lang-en">What changes per stack</span></h2>
   <p class="fw-lang-es">Los prompts son los mismos en todos los lenguajes; así el equipo entero trabaja con las mismas reglas. Por stack solo cambia el bloque de contexto: con qué se prueba, qué se corre para validar y qué se revisa primero.</p>
   <p class="fw-lang-en">The prompts are the same for every language, so the whole team works under the same rules. Per stack, only the context block changes: how it is tested, what is run to validate, and what is reviewed first.</p>
@@ -129,12 +166,14 @@ a{color:#a5b4fc;}
   <ul class="fw-lang-es">
     <li>Abran <a href="/">la biblioteca</a> y copien el prompt de la etapa en la que están. No hace falta cuenta.</li>
     <li>Si usan Claude Code, Claude Desktop o Cursor, conecten el catálogo con <code>npx -y ai-sdlc-prompts-mcp</code> y pídanle al agente el prompt por su nombre.</li>
+    <li>Para que el agente siga el marco en cada sesión, corran <code>npx ai-sdlc-prompts-mcp init</code> en la raíz del repositorio: escribe la ruta de su stack en <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot y Cursor.</li>
     <li>Quien quiera guardar proyectos y resultados entra con GitHub y activa su semana de Pro sin tarjeta (<a href="/precios.html">precios</a>).</li>
     <li>Escríbannos a <a href="mailto:soporte@lionsystems.com.mx?subject=AI-SDLC%20para%20equipos">soporte@lionsystems.com.mx</a> con su stack y su herramienta, y les mandamos la ruta de 5 prompts ajustada.</li>
   </ul>
   <ul class="fw-lang-en">
     <li>Open <a href="/">the library</a> and copy the prompt for the stage you are in. No account needed.</li>
     <li>If you use Claude Code, Claude Desktop or Cursor, connect the catalog with <code>npx -y ai-sdlc-prompts-mcp</code> and ask the agent for the prompt by name.</li>
+    <li>To make the agent follow the framework in every session, run <code>npx ai-sdlc-prompts-mcp init --lang en</code> at the root of the repository: it writes your stack's route to <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot and Cursor.</li>
     <li>Anyone who wants to save projects and results signs in with GitHub and starts their Pro week with no card (<a href="/precios.html">pricing</a>).</li>
     <li>Email us at <a href="mailto:soporte@lionsystems.com.mx?subject=AI-SDLC%20para%20equipos">soporte@lionsystems.com.mx</a> with your stack and your tool, and we will send you the tailored 5-prompt route.</li>
   </ul>

@@ -175,6 +175,41 @@ GTAG_STUB_JS = (
 )
 
 
+# Errores de JavaScript del navegador -> POST /api/errores (issue #293). Va en
+# su propio <script>, antes que los demas, para alcanzar a ver sus fallas.
+# Privacidad: solo sale el mensaje de un Error de verdad, ya limpio; si lo que
+# se lanzo es un texto u objeto suelto, no se envia su contenido, porque puede
+# ser algo que escribio la persona. No lee cookies ni localStorage. El backend
+# limpia otra vez (backend/src/errores.ts). Tope: 20 por visita (pestana).
+# Ignora extensiones y scripts de otros sitios, que llegan sin detalle.
+ERRORES_JS = r"""(function(){
+var K="ls_errores",mem=0;
+function cupo(){var n=mem;try{n=Math.max(n,+sessionStorage.getItem(K)||0);}catch(e){}
+if(n>=20)return false;mem=n+1;try{sessionStorage.setItem(K,String(mem));}catch(e){}return true;}
+function limpio(m){return String(m).slice(0,1000)
+.replace(/"[^"]*"?|\u201c[^\u201d]*\u201d?|\u00ab[^\u00bb]*\u00bb?|`[^`]*`?/g,"[texto]")
+.replace(/'([^']*)'/g,function(t,x){return /^[A-Za-z_$][\w$]{0,29}$/.test(x)?t:"[texto]";})
+.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi,"[url]").replace(/\S+@\S+/g,"[correo]")
+.replace(/\b(bearer|basic)\s+\S+/gi,"$1 [oculto]").replace(/([\w.-]+)\s*=\s*[^\s;&,]+/g,"$1=[oculto]")
+.replace(/[\w.~+\/-]{25,}/g,"[oculto]").replace(/\d{5,}/g,"[num]").slice(0,160);}
+function pagina(){var p=location.pathname;
+if(/^\/app(\/|$)/.test(p)||location.hash.indexOf("#app")===0)return "/app";
+return p.replace(/index\.html$/,"")||"/";}
+function enviar(err,tipo,url,linea){try{
+var esError=err instanceof Error||(typeof DOMException!=="undefined"&&err instanceof DOMException);
+if(!url&&esError){var s=/((?:https?|[a-z-]*extension):\/\/[^\s()]+?):(\d+):\d+/.exec(err.stack||"");if(s){url=s[1];linea=+s[2];}}
+var f="";if(url){var u=new URL(url,location.href);if(!/^https?:$/.test(u.protocol))return;
+f=u.origin===location.origin?u.pathname:u.origin;}
+if(!cupo())return;
+var b=JSON.stringify({p:pagina(),m:esError?limpio(err.name+": "+err.message):tipo+" sin objeto Error",f:f,l:linea||0});
+if(navigator.sendBeacon&&navigator.sendBeacon("/api/errores",new Blob([b],{type:"application/json"})))return;
+fetch("/api/errores",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){});
+}catch(e){}}
+window.addEventListener("error",function(e){if(!e.filename&&!e.error)return;enviar(e.error,"error",e.filename,e.lineno);});
+window.addEventListener("unhandledrejection",function(e){enviar(e.reason,"promesa rechazada","",0);});
+})();"""
+
+
 def plan_cta_onclick(event, plan, source):
     """onclick de un CTA de plan en paginas que no definen pxTrack."""
     return ("if(typeof gtag==='function')gtag('event','" + event + "',"
@@ -2346,6 +2381,7 @@ body.sidebar-collapsed .sidebar-header { justify-content: center; padding: .4rem
 }
 .landing-mcp h3 { font-size: 1.3rem; font-weight: 700; color: var(--tx); margin-bottom: .75rem; }
 .landing-mcp p { font-size: .85rem; color: var(--tx3); line-height: 1.6; margin-bottom: 1rem; }
+.landing-mcp p a { color: #a5b4fc; }
 .landing-mcp-code {
   text-align: left; background: var(--bg2); border: 1px solid var(--bdr);
   border-radius: 10px; padding: 1rem 1.2rem; margin: 0 auto 1rem;
@@ -5909,9 +5945,13 @@ def get_landing_html(n, lang='es'):
         f'    <h3>{ls["mcp_title"]}</h3>\n'
         f'    <p>{ls["mcp_subtitle"].format(n=n)}</p>\n'
         f'    <pre class="landing-mcp-code"><code>{MCP_CONFIG_SNIPPET_HTML}</code></pre>\n'
+        f'    <p>{ls["mcp_init"]}</p>\n'
+        f'    <p>{ls["mcp_pr"]}</p>\n'
         f'    <p>{ls["mcp_contract"]}</p>\n'
-        f'    <a class="landing-cta-secondary" href="{MCP_NPM_URL}" target="_blank" rel="noopener">{ls["mcp_link"]} \u2197</a>\n'
-        f'    <a class="landing-cta-secondary" href="{MCP_REPO_URL}" target="_blank" rel="noopener">{ls["mcp_repo_link"]} \u2197</a>\n'
+        f'    <div class="landing-cta-group">\n'
+        f'      <a class="landing-cta-secondary" href="{MCP_NPM_URL}" target="_blank" rel="noopener">{ls["mcp_link"]} \u2197</a>\n'
+        f'      <a class="landing-cta-secondary" href="{MCP_REPO_URL}" target="_blank" rel="noopener">{ls["mcp_repo_link"]} \u2197</a>\n'
+        f'    </div>\n'
         f'  </section>\n'
         f'  <section class="landing-final">\n'
         f'    <h3>{ls["final_title"]}</h3>\n'
@@ -6257,6 +6297,7 @@ def build_precios_page():
         '  <p class="px-foot fw-lang-es">¿Dudas o feedback? Escríbenos a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> o por ' + whatsapp_link("general", "es", "WhatsApp al " + WHATSAPP_VENTAS_VISIBLE, source="pricing_footer") + '.</p>\n'
         '  <p class="px-foot fw-lang-en">Questions or feedback? Email us at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> or message us on ' + whatsapp_link("general", "en", "WhatsApp at " + WHATSAPP_VENTAS_VISIBLE, source="pricing_footer") + '.</p>\n'
         '</main>\n'
+        '<script>' + ERRORES_JS + '</script>\n'
         '<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>\n'
         '<script async src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F"></script>\n'
         '<script>\n'
@@ -6520,7 +6561,7 @@ LEGAL_ENTITY = {
     # Domicilio para notificaciones y reclamos, elegido por el titular (numero
     # confirmado el 2026-12-24). Es el mismo texto que publica CotizaAI en
     # src/lib/legal/entity.ts: si cambia, cambia en todos los productos.
-    "domicilio": "3a. Cerrada de José María Castorena 22, Cuajimalpa de Morelos, C.P. 05000, Ciudad de México",
+    "domicilio": "3a. Cerrada de José María Castorena S/N, Cuajimalpa de Morelos, C.P. 05000, Ciudad de México",
     "rfc": "LEGD870627K11",
     # 2026-11-03: las solicitudes de privacidad (derechos ARCO, revocacion,
     # dudas del aviso) se atienden en soporte@, el buzon que se vigila a
@@ -6563,10 +6604,10 @@ LEGAL_ENTITY = {
     # lleva la suya, para que un cambio solo del aviso (el contador del
     # servidor MCP, 18-dic-2026) no mueva la fecha de documentos que no
     # cambiaron.
-    "actualizado": "24 de diciembre de 2026",
-    "actualizado_en": "December 24, 2026",
-    "actualizado_privacidad": "24 de diciembre de 2026",
-    "actualizado_privacidad_en": "December 24, 2026",
+    "actualizado": "30 de diciembre de 2026",
+    "actualizado_en": "December 30, 2026",
+    "actualizado_privacidad": "30 de diciembre de 2026",
+    "actualizado_privacidad_en": "December 30, 2026",
 }
 
 # Alias derivados del dict: siguen siendo el nombre que usan las paginas y
@@ -6840,14 +6881,22 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actual
 
 def _lg_section(h_es, h_en, blocks):
     """Una sección: encabezado bilingüe + bloques. Cada bloque es
-    ('p'|'ul', contenido_es, contenido_en); para 'ul' el contenido es
-    una lista de <li>."""
+    ('p'|'ul'|'box', contenido_es, contenido_en); para 'ul' el contenido es
+    una lista de <li>; para 'box', un recuadro: título y luego sus <li>."""
     out = ('  <h2><span class="fw-lang-es">' + h_es + '</span>'
            '<span class="fw-lang-en">' + h_en + '</span></h2>\n')
     for kind, es, en in blocks:
         if kind == 'p':
             out += ('  <p class="fw-lang-es">' + es + '</p>\n'
                     '  <p class="fw-lang-en">' + en + '</p>\n')
+        elif kind == 'box':
+            for lang, items in (('es', es), ('en', en)):
+                out += ('  <div class="lg-box fw-lang-' + lang + '">\n'
+                        '    <p><strong>' + items[0] + '</strong></p>\n'
+                        '    <ul style="list-style:none;margin:0;overflow-wrap:anywhere;">\n')
+                for item in items[1:]:
+                    out += '      <li>' + item + '</li>\n'
+                out += '    </ul>\n  </div>\n'
         else:
             out += '  <ul class="fw-lang-es">\n'
             for item in es:
@@ -6941,6 +6990,44 @@ def build_equipos_page():
                   'For legacy code, add <code>02-02-analisis-tecnico</code> between steps 1 and 2. '
                   'You only provide the issue, the repository and the branch.'),
         ])
+        + _lg_section('Que cada PR lo demuestre: el revisor de PR', 'Every PR shows it: the PR check', [
+            ('p', 'Una GitHub Action gratuita deja un solo comentario en cada PR, que se actualiza, y dice si trae pruebas, issue enlazado, '
+                  'riesgos, nivel de autonomía de la IA y comandos de validación. Así se ve en un PR incompleto:',
+                  'A free GitHub Action leaves a single comment on every PR, kept up to date, saying whether it has tests, a linked issue, '
+                  'risks, the AI autonomy level and validation commands. This is what an incomplete PR looks like:'),
+            ('box', [
+                'AI-SDLC: faltan 2 puntos del contrato de operación',
+                '❌ <strong>Pruebas:</strong> cambia código sin agregar ni ampliar pruebas: <code>src/pagos.js</code>',
+                '✅ <strong>Issue enlazado:</strong> #12. Si el alcance coincide lo decide quien revisa',
+                '✅ <strong>Riesgos:</strong> declarados en la descripción',
+                '✅ <strong>Autonomía:</strong> declarada: A2',
+                '❌ <strong>Validación:</strong> sin marcar: <code>npm test</code>',
+            ], [
+                'AI-SDLC: 2 operating contract items are missing',
+                '❌ <strong>Tests:</strong> changes code without adding or extending tests: <code>src/payments.js</code>',
+                '✅ <strong>Linked issue:</strong> #12. Whether the scope matches is up to the reviewer',
+                '✅ <strong>Risks:</strong> declared in the description',
+                '✅ <strong>Autonomy:</strong> declared: A2',
+                '❌ <strong>Validation:</strong> not checked: <code>npm test</code>',
+            ]),
+            ('p', 'Se instala en la raíz del repositorio con <code>npx ai-sdlc-prompts-mcp@latest init --pr-check</code>, que también crea la plantilla de PR.',
+                  'Install it at the root of the repository with <code>npx ai-sdlc-prompts-mcp@latest init --lang en --pr-check</code>, which also creates the PR template.'),
+            ('ul', [
+                '<strong>Avisa o marca error:</strong> empieza solo comentando. Con <code>mode: enforce</code> el job falla si falta algo; '
+                'para impedir la fusión, márquenlo como obligatorio en la protección de la rama.',
+                '<strong>Sin modelo de IA:</strong> son reglas fijas. No descarga su código y solo llama a la API de GitHub.',
+                '<strong>Lo que no hace:</strong> no corre los comandos ni juzga la calidad de las pruebas. Riesgos, autonomía y validación '
+                'son lo que declara el autor; la revisión humana sigue siendo necesaria.',
+            ], [
+                '<strong>Warns or fails:</strong> it starts by only commenting. With <code>mode: enforce</code> the job fails if something is missing; '
+                'to block merging, mark it as required in your branch protection.',
+                '<strong>No AI model:</strong> these are fixed rules. It does not download your code and only calls the GitHub API.',
+                '<strong>What it does not do:</strong> it does not run the commands or judge test quality. Risks, autonomy and validation '
+                'are what the author declares; human review is still needed.',
+            ]),
+            ('p', '<a href="' + MCP_REPO_URL + '#readme" target="_blank" rel="noopener">Código y documentación en GitHub</a>.',
+                  '<a href="' + MCP_REPO_URL + '#readme" target="_blank" rel="noopener">Code and documentation on GitHub</a>.'),
+        ])
         + _lg_section('Lo que cambia por stack', 'What changes per stack', [
             ('p', 'Los prompts son los mismos en todos los lenguajes; así el equipo entero trabaja con las mismas reglas. '
                   'Por stack solo cambia el bloque de contexto: con qué se prueba, qué se corre para validar y qué se revisa primero.',
@@ -7011,6 +7098,8 @@ def build_equipos_page():
                 'Abran <a href="/">la biblioteca</a> y copien el prompt de la etapa en la que están. No hace falta cuenta.',
                 'Si usan Claude Code, Claude Desktop o Cursor, conecten el catálogo con <code>npx -y ai-sdlc-prompts-mcp</code> '
                 'y pídanle al agente el prompt por su nombre.',
+                'Para que el agente siga el marco en cada sesión, corran <code>npx ai-sdlc-prompts-mcp init</code> '
+                'en la raíz del repositorio: escribe la ruta de su stack en <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot y Cursor.',
                 'Quien quiera guardar proyectos y resultados entra con GitHub y activa su semana de Pro sin tarjeta '
                 '(<a href="/precios.html">precios</a>).',
                 'Escríbannos a ' + contacto + ' con su stack y su herramienta, y les mandamos la ruta de 5 prompts ajustada.',
@@ -7018,6 +7107,8 @@ def build_equipos_page():
                 'Open <a href="/">the library</a> and copy the prompt for the stage you are in. No account needed.',
                 'If you use Claude Code, Claude Desktop or Cursor, connect the catalog with <code>npx -y ai-sdlc-prompts-mcp</code> '
                 'and ask the agent for the prompt by name.',
+                'To make the agent follow the framework in every session, run <code>npx ai-sdlc-prompts-mcp init --lang en</code> '
+                'at the root of the repository: it writes your stack\'s route to <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot and Cursor.',
                 'Anyone who wants to save projects and results signs in with GitHub and starts their Pro week with no card '
                 '(<a href="/precios.html">pricing</a>).',
                 'Email us at ' + contacto + ' with your stack and your tool, and we will send you the tailored 5-prompt route.',
@@ -7284,6 +7375,11 @@ def build_privacidad_page():
                'accedemos a tus repositorios.',
                '<strong>Uso del producto:</strong> qué prompts copias y cuándo, para saber qué contenido '
                'es útil y priorizar el que sigue.',
+               '<strong>Fallas de la página:</strong> si algo falla en tu navegador en la portada, la '
+               'aplicación o precios, recibimos la página, el mensaje técnico del error, el archivo y la '
+               'línea, y la familia y versión de tu navegador. Lo guardamos como conteo por día hasta 90 '
+               'días, sin tu usuario ni tu dirección IP, y quitamos de forma automática '
+               'del mensaje textos citados, correos y claves.',
                '<strong>Retroalimentación:</strong> la calificación y el comentario que envíes al renovar '
                'tu periodo de prueba o al terminar este (se guardan aunque ya no proceda la renovación).',
                '<strong>Si te suscribes:</strong> el estado de tu suscripción (activa, cancelada, vencida), '
@@ -7302,6 +7398,11 @@ def build_privacidad_page():
                'do not access your repositories.',
                '<strong>Product usage:</strong> which prompts you copy and when, so we know which content '
                'is useful and what to prioritise next.',
+               '<strong>Page failures:</strong> if something fails in your browser on the home page, the '
+               'app or pricing, we receive the page, the technical error message, the file and line, and '
+               'your browser’s family and version. We keep it as a daily count for up to 90 days, without '
+               'your user or IP address, and we automatically strip quoted text, email addresses and keys '
+               'from the message.',
                '<strong>Feedback:</strong> the rating and comment you submit when renewing your trial '
                'period or when it ends (kept even if the renewal no longer applies).',
                '<strong>If you subscribe:</strong> your subscription status (active, cancelled, expired), '
@@ -7988,6 +8089,7 @@ def build():
         # interacción del usuario, nunca durante la carga inicial, así que
         # nada se pierde y se saca de la ruta crítica de carga (issue:
         # performance de carga inicial).
+        '<script>' + ERRORES_JS + '</script>\n'
         '<script>' + GTAG_STUB_JS + 'gtag("js",new Date());gtag("config","G-C5JKYNZ62F");'
         'window.addEventListener("load",function(){var s=document.createElement("script");s.async=true;'
         's.src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F";document.head.appendChild(s);'

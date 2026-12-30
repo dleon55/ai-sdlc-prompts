@@ -59,13 +59,13 @@ def test_legal_entity_is_the_single_source_of_identity():
     assert e["nombre_comercial"] in e["responsable"]
     # Elegido por el titular; el mismo texto que CotizaAI y WebAudit.
     assert e["domicilio"] == (
-        "3a. Cerrada de José María Castorena 22, Cuajimalpa de Morelos, C.P. 05000, Ciudad de México")
+        "3a. Cerrada de José María Castorena S/N, Cuajimalpa de Morelos, C.P. 05000, Ciudad de México")
     # 2026-11-03: privacidad se atiende en soporte@ (decision del titular).
     assert e["correo_privacidad"] == "soporte@lionsystems.com.mx"
     assert e["correo_privacidad"] == e["correo_soporte"]
     assert e["correo_soporte"] == "soporte@lionsystems.com.mx"
-    assert e["actualizado"] == "24 de diciembre de 2026"
-    assert e["actualizado_privacidad"] == "24 de diciembre de 2026"
+    assert e["actualizado"] == "30 de diciembre de 2026"
+    assert e["actualizado_privacidad"] == "30 de diciembre de 2026"
     nombres = [x["nombre"] for x in e["encargados"]]
     for encargado in ("Paddle", "Resend", "GitHub", "Google Analytics", "Google Cloud"):
         assert encargado in nombres
