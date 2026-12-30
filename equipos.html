@@ -41,6 +41,8 @@ a{color:#a5b4fc;}
 .lg-nav{margin-top:3rem;padding-top:1.5rem;border-top:1px solid var(--bdr);display:flex;flex-wrap:wrap;gap:1rem;font-size:.8rem;}
 .lg-nav a{color:var(--tx3);text-decoration:none;}
 .lg-nav a:hover{color:var(--tx2);}
+.wa-link{display:inline-flex;align-items:center;min-height:44px;}
+.lg-nav{align-items:center;}
 </style>
 </head>
 <body>
@@ -71,22 +73,80 @@ a{color:#a5b4fc;}
     <li><strong>Minimum evidence:</strong> what it must deliver so a human can review the result.</li>
   </ul>
   <h2><span class="fw-lang-es">Caso de uso típico: un cambio de punta a punta</span><span class="fw-lang-en">Typical use case: one change, end to end</span></h2>
+  <p class="fw-lang-es">La misma ruta de 5 prompts para cualquier stack. Cada paso tiene su nivel de autonomía; antes del paso 1 se pega el bloque de <code>00-framework</code> y el contexto de su stack.</p>
+  <p class="fw-lang-en">The same 5-prompt route for any stack. Each step has its autonomy level; before step 1 you paste the <code>00-framework</code> block and your stack context.</p>
   <ul class="fw-lang-es">
-    <li><strong>1. Análisis del issue:</strong> alcance, actores y criterios de aceptación, con autonomía A0.</li>
-    <li><strong>2. Análisis técnico y diseño:</strong> módulos afectados, riesgos y plan del cambio.</li>
-    <li><strong>3. Implementación:</strong> el agente programa dentro de las herramientas y el alcance permitidos.</li>
-    <li><strong>4. Pruebas:</strong> casos derivados de los criterios de aceptación, con evidencia.</li>
-    <li><strong>5. Revisión y seguridad:</strong> antes de fusionar, con las mismas reglas para todos.</li>
+    <li><strong>1. Análisis del issue</strong> (<code>02-01-analisis-issue</code>, A0, solo analiza): alcance, actores y criterios de aceptación.</li>
+    <li><strong>2. Plan de implementación</strong> (<code>05-01-plan-implementacion</code>, A1, propone sin aplicar): pasos, archivos a tocar y pruebas por paso.</li>
+    <li><strong>3. Implementación</strong> (<code>06-01-implementacion-multiagente</code>, A2, en rama aislada, sin commit ni push): cambio por archivo y pruebas corridas.</li>
+    <li><strong>4. Pruebas unitarias</strong> (<code>07-07-implementacion-pruebas-unitarias</code>, A2): casos derivados de los criterios del paso 1, con su resultado.</li>
+    <li><strong>5. Revisión del PR</strong> (<code>08-01-revision-completa-pr</code>, A1): calidad, seguridad y cumplimiento antes de fusionar.</li>
   </ul>
   <ul class="fw-lang-en">
-    <li><strong>1. Issue analysis:</strong> scope, actors and acceptance criteria, at autonomy A0.</li>
-    <li><strong>2. Technical analysis and design:</strong> affected modules, risks and change plan.</li>
-    <li><strong>3. Implementation:</strong> the agent codes within the allowed tools and scope.</li>
-    <li><strong>4. Testing:</strong> cases derived from the acceptance criteria, with evidence.</li>
-    <li><strong>5. Review and security:</strong> before merging, with the same rules for everyone.</li>
+    <li><strong>1. Issue analysis</strong> (<code>02-01-analisis-issue</code>, A0, analyze only): scope, actors and acceptance criteria.</li>
+    <li><strong>2. Implementation plan</strong> (<code>05-01-plan-implementacion</code>, A1, proposes without applying): steps, files to touch and tests per step.</li>
+    <li><strong>3. Implementation</strong> (<code>06-01-implementacion-multiagente</code>, A2, on an isolated branch, no commit or push): change per file and tests run.</li>
+    <li><strong>4. Unit tests</strong> (<code>07-07-implementacion-pruebas-unitarias</code>, A2): cases derived from the step 1 criteria, with their result.</li>
+    <li><strong>5. PR review</strong> (<code>08-01-revision-completa-pr</code>, A1): quality, security and compliance before merging.</li>
   </ul>
-  <p class="fw-lang-es">Si nos dicen su stack (.NET, Java, Node, Python…) y su herramienta de IA, les mandamos sin costo esta ruta de 5 prompts ya ajustada, para probarla en un proyecto real.</p>
-  <p class="fw-lang-en">Tell us your stack (.NET, Java, Node, Python…) and your AI tool, and we will send you this 5-prompt route tailored to it, free of charge, to try on a real project.</p>
+  <p class="fw-lang-es">Para código heredado, agreguen <code>02-02-analisis-tecnico</code> entre el paso 1 y el 2. Ustedes solo ponen el issue, el repositorio y la rama.</p>
+  <p class="fw-lang-en">For legacy code, add <code>02-02-analisis-tecnico</code> between steps 1 and 2. You only provide the issue, the repository and the branch.</p>
+  <h2><span class="fw-lang-es">Que cada PR lo demuestre: el revisor de PR</span><span class="fw-lang-en">Every PR shows it: the PR check</span></h2>
+  <p class="fw-lang-es">Una GitHub Action gratuita deja un solo comentario en cada PR, que se actualiza, y dice si trae pruebas, issue enlazado, riesgos, nivel de autonomía de la IA y comandos de validación. Así se ve en un PR incompleto:</p>
+  <p class="fw-lang-en">A free GitHub Action leaves a single comment on every PR, kept up to date, saying whether it has tests, a linked issue, risks, the AI autonomy level and validation commands. This is what an incomplete PR looks like:</p>
+  <div class="lg-box fw-lang-es">
+    <p><strong>AI-SDLC: faltan 2 puntos del contrato de operación</strong></p>
+    <ul style="list-style:none;margin:0;overflow-wrap:anywhere;">
+      <li>❌ <strong>Pruebas:</strong> cambia código sin agregar ni ampliar pruebas: <code>src/pagos.js</code></li>
+      <li>✅ <strong>Issue enlazado:</strong> #12. Si el alcance coincide lo decide quien revisa</li>
+      <li>✅ <strong>Riesgos:</strong> declarados en la descripción</li>
+      <li>✅ <strong>Autonomía:</strong> declarada: A2</li>
+      <li>❌ <strong>Validación:</strong> sin marcar: <code>npm test</code></li>
+    </ul>
+  </div>
+  <div class="lg-box fw-lang-en">
+    <p><strong>AI-SDLC: 2 operating contract items are missing</strong></p>
+    <ul style="list-style:none;margin:0;overflow-wrap:anywhere;">
+      <li>❌ <strong>Tests:</strong> changes code without adding or extending tests: <code>src/payments.js</code></li>
+      <li>✅ <strong>Linked issue:</strong> #12. Whether the scope matches is up to the reviewer</li>
+      <li>✅ <strong>Risks:</strong> declared in the description</li>
+      <li>✅ <strong>Autonomy:</strong> declared: A2</li>
+      <li>❌ <strong>Validation:</strong> not checked: <code>npm test</code></li>
+    </ul>
+  </div>
+  <p class="fw-lang-es">Se instala en la raíz del repositorio con <code>npx ai-sdlc-prompts-mcp@latest init --pr-check</code>, que también crea la plantilla de PR.</p>
+  <p class="fw-lang-en">Install it at the root of the repository with <code>npx ai-sdlc-prompts-mcp@latest init --lang en --pr-check</code>, which also creates the PR template.</p>
+  <ul class="fw-lang-es">
+    <li><strong>Avisa o marca error:</strong> empieza solo comentando. Con <code>mode: enforce</code> el job falla si falta algo; para impedir la fusión, márquenlo como obligatorio en la protección de la rama.</li>
+    <li><strong>Sin modelo de IA:</strong> son reglas fijas. No descarga su código y solo llama a la API de GitHub.</li>
+    <li><strong>Lo que no hace:</strong> no corre los comandos ni juzga la calidad de las pruebas. Riesgos, autonomía y validación son lo que declara el autor; la revisión humana sigue siendo necesaria.</li>
+  </ul>
+  <ul class="fw-lang-en">
+    <li><strong>Warns or fails:</strong> it starts by only commenting. With <code>mode: enforce</code> the job fails if something is missing; to block merging, mark it as required in your branch protection.</li>
+    <li><strong>No AI model:</strong> these are fixed rules. It does not download your code and only calls the GitHub API.</li>
+    <li><strong>What it does not do:</strong> it does not run the commands or judge test quality. Risks, autonomy and validation are what the author declares; human review is still needed.</li>
+  </ul>
+  <p class="fw-lang-es"><a href="https://github.com/dleon55/ai-sdlc-mcp#readme" target="_blank" rel="noopener">Código y documentación en GitHub</a>.</p>
+  <p class="fw-lang-en"><a href="https://github.com/dleon55/ai-sdlc-mcp#readme" target="_blank" rel="noopener">Code and documentation on GitHub</a>.</p>
+  <h2><span class="fw-lang-es">Lo que cambia por stack</span><span class="fw-lang-en">What changes per stack</span></h2>
+  <p class="fw-lang-es">Los prompts son los mismos en todos los lenguajes; así el equipo entero trabaja con las mismas reglas. Por stack solo cambia el bloque de contexto: con qué se prueba, qué se corre para validar y qué se revisa primero.</p>
+  <p class="fw-lang-en">The prompts are the same for every language, so the whole team works under the same rules. Per stack, only the context block changes: how it is tested, what is run to validate, and what is reviewed first.</p>
+  <ul class="fw-lang-es">
+    <li><strong>.NET (ASP.NET Core):</strong> pruebas con xUnit y Moq o NSubstitute; valida con <code>dotnet build -warnaserror</code>, <code>dotnet test</code> y <code>dotnet format --verify-no-changes</code>; revisa primero <code>[Authorize]</code> en endpoints nuevos, SQL crudo en EF Core, validación de DTOs y secretos fuera de appsettings.</li>
+    <li><strong>Node + Express:</strong> pruebas con Jest o Vitest y Supertest; valida con <code>npm run lint</code>, <code>npm test</code> y <code>npx tsc --noEmit</code>; revisa primero la validación de entrada en cada ruta, el orden de los middlewares, helmet y CORS, y consultas parametrizadas.</li>
+    <li><strong>React:</strong> pruebas con Vitest o Jest y React Testing Library; valida con <code>npm run lint</code>, <code>npm test</code> y <code>npm run build</code>; revisa primero <code>dangerouslySetInnerHTML</code>, dónde se guardan los tokens, estados de carga y error, y accesibilidad (WCAG 2.1 AA).</li>
+    <li><strong>Angular:</strong> pruebas con Jasmine/Karma o Jest y TestBed; valida con <code>ng lint</code>, <code>ng test --watch=false</code> y <code>ng build</code>; revisa primero <code>bypassSecurityTrust*</code>, guards e interceptores, desuscripción de observables y accesibilidad.</li>
+    <li><strong>Front y back juntos</strong> (Angular + .NET, React + Node): el análisis del paso 1 se hace una vez para el issue y la ruta se corre por cada capa con su bloque. Java, Python o PHP llevan su propio bloque con el mismo formato.</li>
+  </ul>
+  <ul class="fw-lang-en">
+    <li><strong>.NET (ASP.NET Core):</strong> tests with xUnit and Moq or NSubstitute; validate with <code>dotnet build -warnaserror</code>, <code>dotnet test</code> and <code>dotnet format --verify-no-changes</code>; review first <code>[Authorize]</code> on new endpoints, raw SQL in EF Core, DTO validation and secrets outside appsettings.</li>
+    <li><strong>Node + Express:</strong> tests with Jest or Vitest and Supertest; validate with <code>npm run lint</code>, <code>npm test</code> and <code>npx tsc --noEmit</code>; review first input validation on every route, middleware order, helmet and CORS, and parameterized queries.</li>
+    <li><strong>React:</strong> tests with Vitest or Jest and React Testing Library; validate with <code>npm run lint</code>, <code>npm test</code> and <code>npm run build</code>; review first <code>dangerouslySetInnerHTML</code>, where tokens are stored, loading and error states, and accessibility (WCAG 2.1 AA).</li>
+    <li><strong>Angular:</strong> tests with Jasmine/Karma or Jest and TestBed; validate with <code>ng lint</code>, <code>ng test --watch=false</code> and <code>ng build</code>; review first <code>bypassSecurityTrust*</code>, guards and interceptors, observable unsubscription and accessibility.</li>
+    <li><strong>Front and back together</strong> (Angular + .NET, React + Node): step 1 analysis is done once for the issue and the route runs per layer with its block. Java, Python or PHP get their own block in the same format.</li>
+  </ul>
+  <p class="fw-lang-es">Si nos dicen su stack y su herramienta de IA, les mandamos sin costo el bloque de contexto ya escrito y la ruta lista para probarla en un proyecto real.</p>
+  <p class="fw-lang-en">Tell us your stack and your AI tool, and we will send you the context block already written and the route ready to try on a real project, free of charge.</p>
   <h2><span class="fw-lang-es">Precio por equipo</span><span class="fw-lang-en">Team pricing</span></h2>
   <ul class="fw-lang-es">
     <li><strong>Gratis:</strong> los 112 prompts, sin límite y sin registro, para todo el equipo. 1 proyecto activo con variables, checklist y modo guiado.</li>
@@ -100,16 +160,20 @@ a{color:#a5b4fc;}
   </ul>
   <p class="fw-lang-es">El precio se muestra <strong>antes de impuestos</strong>: Paddle, como comerciante registrado, aplica el IVA o impuesto equivalente de tu país al momento del pago y lo desglosa en tu recibo. <strong>No emitimos CFDI</strong>; el recibo que te envía Paddle es tu comprobante de pago.</p>
   <p class="fw-lang-en">The price is shown <strong>before taxes</strong>: Paddle, as merchant of record, applies the VAT or equivalent tax of your country at checkout and itemises it on your receipt. <strong>We do not issue a CFDI</strong> (Mexican tax invoice); the receipt Paddle sends you is your proof of payment.</p>
+  <p class="fw-lang-es">¿Dudas sobre el plan para su equipo? <a class="wa-link" href="https://wa.me/525665096190?text=Hola%2C%20tengo%20una%20duda%20sobre%20AI-SDLC%20Pro%20para%20mi%20equipo" target="_blank" rel="noopener">Escríbannos por WhatsApp</a></p>
+  <p class="fw-lang-en">Questions about the plan for your team? <a class="wa-link" href="https://wa.me/525665096190?text=Hi%2C%20I%20have%20a%20question%20about%20AI-SDLC%20Pro%20for%20my%20team" target="_blank" rel="noopener">Message us on WhatsApp</a></p>
   <h2><span class="fw-lang-es">Cómo empezar hoy</span><span class="fw-lang-en">How to start today</span></h2>
   <ul class="fw-lang-es">
     <li>Abran <a href="/">la biblioteca</a> y copien el prompt de la etapa en la que están. No hace falta cuenta.</li>
     <li>Si usan Claude Code, Claude Desktop o Cursor, conecten el catálogo con <code>npx -y ai-sdlc-prompts-mcp</code> y pídanle al agente el prompt por su nombre.</li>
+    <li>Para que el agente siga el marco en cada sesión, corran <code>npx ai-sdlc-prompts-mcp init</code> en la raíz del repositorio: escribe la ruta de su stack en <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot y Cursor.</li>
     <li>Quien quiera guardar proyectos y resultados entra con GitHub y activa su semana de Pro sin tarjeta (<a href="/precios.html">precios</a>).</li>
     <li>Escríbannos a <a href="mailto:soporte@lionsystems.com.mx?subject=AI-SDLC%20para%20equipos">soporte@lionsystems.com.mx</a> con su stack y su herramienta, y les mandamos la ruta de 5 prompts ajustada.</li>
   </ul>
   <ul class="fw-lang-en">
     <li>Open <a href="/">the library</a> and copy the prompt for the stage you are in. No account needed.</li>
     <li>If you use Claude Code, Claude Desktop or Cursor, connect the catalog with <code>npx -y ai-sdlc-prompts-mcp</code> and ask the agent for the prompt by name.</li>
+    <li>To make the agent follow the framework in every session, run <code>npx ai-sdlc-prompts-mcp init --lang en</code> at the root of the repository: it writes your stack's route to <code>AGENTS.md</code>, <code>CLAUDE.md</code>, Copilot and Cursor.</li>
     <li>Anyone who wants to save projects and results signs in with GitHub and starts their Pro week with no card (<a href="/precios.html">pricing</a>).</li>
     <li>Email us at <a href="mailto:soporte@lionsystems.com.mx?subject=AI-SDLC%20para%20equipos">soporte@lionsystems.com.mx</a> with your stack and your tool, and we will send you the tailored 5-prompt route.</li>
   </ul>
@@ -119,6 +183,8 @@ a{color:#a5b4fc;}
     <a href="/terminos.html"><span class="fw-lang-es">Términos</span><span class="fw-lang-en">Terms</span></a>
     <a href="/privacidad.html"><span class="fw-lang-es">Privacidad</span><span class="fw-lang-en">Privacy</span></a>
     <a href="/reembolsos.html"><span class="fw-lang-es">Reembolsos</span><span class="fw-lang-en">Refunds</span></a>
+    <a class="wa-link fw-lang-es" href="https://wa.me/525665096190?text=Hola%2C%20tengo%20una%20duda%20sobre%20AI-SDLC%20Pro%20para%20mi%20equipo" target="_blank" rel="noopener">Dudas por WhatsApp</a>
+    <a class="wa-link fw-lang-en" href="https://wa.me/525665096190?text=Hi%2C%20I%20have%20a%20question%20about%20AI-SDLC%20Pro%20for%20my%20team" target="_blank" rel="noopener">Questions on WhatsApp</a>
   </nav>
 </main>
 <script>

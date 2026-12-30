@@ -149,6 +149,43 @@ create table if not exists embudo_eventos_dia (
   primary key (dia, evento, plan, fuente)
 );
 
+-- ───────────────────────── errores_cliente ─────────────────────────
+-- Errores de JavaScript del navegador (POST /api/errores, ver
+-- src/errores.ts): contador por dia de Mexico. Sin IP, usuario, cookie ni
+-- user-agent completo; el mensaje llega limpio y recortado. Se borran a
+-- los 90 dias.
+create table if not exists errores_cliente (
+  dia        date not null,
+  pagina     text not null,
+  mensaje    text not null,
+  archivo    text not null default '',
+  linea      int  not null default 0,
+  navegador  text not null default '',
+  n          int  not null default 0,
+  primary key (dia, pagina, mensaje, archivo, linea, navegador)
+);
+
+-- ───────────────────────── uso del servidor MCP ─────────────────────────
+-- POST /api/mcp/ping (ver src/usoMcp.ts). Sin IP, usuario ni user-agent.
+-- mcp_instalaciones guarda sha256 del id aleatorio de cada instalacion,
+-- nunca el id: sirve para contar instalaciones distintas y cuantas vuelven.
+create table if not exists mcp_uso_dia (
+  dia      date not null,
+  version  text not null,
+  so       text not null,
+  n        int  not null default 0,
+  primary key (dia, version, so)
+);
+
+create table if not exists mcp_instalaciones (
+  id_hash     text primary key,
+  primer_dia  date not null,
+  ultimo_dia  date not null,
+  dias        int  not null default 1,
+  version     text not null,
+  so          text not null
+);
+
 -- ───────────────────────── apply_paddle_subscription_event ─────────────────────────
 -- La unica via de invocacion es el propio backend
 -- (backend/src/routes/webhooks/paddle.ts), con su propia conexion de base

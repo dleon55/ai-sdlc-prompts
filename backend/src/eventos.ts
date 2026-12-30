@@ -29,6 +29,7 @@ export const EVENTOS_PERMITIDOS = new Set([
   "guided_route_started",
   "trial_renewal_limit",
   "b2b_audit_cta_click",
+  "whatsapp_click",
 ]);
 
 const PLANES = new Set(["free", "pro", "enterprise", "monthly", "annual"]);

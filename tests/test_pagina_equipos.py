@@ -45,6 +45,25 @@ def test_prompt_count_matches_the_library():
     assert len(prompts) == build.EQUIPOS_NUM_PROMPTS
 
 
+def test_route_prompts_exist_in_library_and_page():
+    indice = json.loads((ROOT / "prompts-index.json").read_text(encoding="utf-8"))
+    prompts = indice["prompts"] if isinstance(indice, dict) and "prompts" in indice else indice
+    ids = {p["id"] for p in prompts}
+    html = build.build_equipos_page()
+    assert len(build.EQUIPOS_RUTA_PROMPTS) == 5
+    for pid in build.EQUIPOS_RUTA_PROMPTS + ("02-02-analisis-tecnico",):
+        assert pid in ids, f"{pid} no existe en la biblioteca"
+        assert "<code>" + pid + "</code>" in html
+
+
+def test_stack_profiles_in_both_languages():
+    html = build.build_equipos_page()
+    for stack in (".NET (ASP.NET Core)", "Node + Express", "React", "Angular"):
+        assert html.count("<strong>" + stack + ":</strong>") == 2, stack
+    for cmd in ("dotnet test", "npx tsc --noEmit", "npm run build", "ng test --watch=false"):
+        assert cmd in html
+
+
 def test_no_single_team_billing_or_cfdi_promise():
     html = build.build_equipos_page()
     assert build.NOTA_IMPUESTOS_ES in html and build.NOTA_IMPUESTOS_EN in html
@@ -66,3 +85,13 @@ def test_workflow_has_no_literal_backslash_n_in_shell_lines():
     dejo a scp buscando un archivo llamado n y tumbo deploy-gcp."""
     for i, linea in enumerate(WORKFLOW.splitlines(), 1):
         assert " \\n " not in linea, f"deploy.yml:{i} tiene una barra-n literal"
+
+
+def test_pr_check_announced_with_its_limits_in_both_languages():
+    html = build.build_equipos_page()
+    assert "npx ai-sdlc-prompts-mcp@latest init --pr-check" in html
+    assert "npx ai-sdlc-prompts-mcp@latest init --lang en --pr-check" in html
+    assert "no corre los comandos" in html and "does not run the commands" in html
+    for rel in ("index.html", "en/index.html"):
+        portada = (ROOT / rel).read_text(encoding="utf-8")
+        assert portada.count("<code>--pr-check</code>") == 1, rel

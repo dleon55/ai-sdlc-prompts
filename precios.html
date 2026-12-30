@@ -44,6 +44,9 @@ h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;}
 .px-founder{border-color:rgba(245,158,11,.45);}
 .px-founder p{color:var(--tx2);margin:0;}
 .px-founder strong{color:var(--warn);}
+.px-foot a,.wa-link{color:#a5b4fc;}
+.px-help{margin-top:1rem;color:var(--tx2);font-size:.9rem;}
+.wa-link{display:inline-flex;align-items:center;min-height:44px;}
 </style>
 </head>
 <body>
@@ -94,6 +97,8 @@ h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;}
     <p id="px-paso-github-en" class="px-foot fw-lang-en"><strong>How payment works:</strong> you pay with just your email in Paddle’s secure checkout, no account needed first. Then you sign in with your GitHub account, in this same browser, and Pro is activated. If you are already signed in, it activates right away.</p>
     <p class="px-foot fw-lang-es">La suscripción se renueva mensualmente hasta que la canceles. Puedes cancelarla desde el enlace de gestión incluido en el recibo de Paddle o solicitándola a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Consulta <a href="/terminos.html" onclick="pxTrack('legal_policy_opened',{policy:'terms'});">términos</a>, <a href="/privacidad.html" onclick="pxTrack('legal_policy_opened',{policy:'privacy'});">privacidad</a> y <a href="/reembolsos.html" onclick="pxTrack('legal_policy_opened',{policy:'refunds'});">reembolsos</a> antes de pagar.</p>
     <p class="px-foot fw-lang-en">The subscription renews monthly until you cancel it. You can cancel through the management link in your Paddle receipt or by requesting it at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>. Review the <a href="/terminos.html" onclick="pxTrack('legal_policy_opened',{policy:'terms'});">terms</a>, <a href="/privacidad.html" onclick="pxTrack('legal_policy_opened',{policy:'privacy'});">privacy notice</a>, and <a href="/reembolsos.html" onclick="pxTrack('legal_policy_opened',{policy:'refunds'});">refund policy</a> before paying.</p>
+    <p class="px-help fw-lang-es">¿Dudas sobre el plan Pro? <a class="wa-link" href="https://wa.me/525665096190?text=Hola%2C%20tengo%20una%20duda%20sobre%20el%20plan%20Pro%20de%20AI-SDLC" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing'});">Escríbenos por WhatsApp</a></p>
+    <p class="px-help fw-lang-en">Questions about the Pro plan? <a class="wa-link" href="https://wa.me/525665096190?text=Hi%2C%20I%20have%20a%20question%20about%20the%20AI-SDLC%20Pro%20plan" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing'});">Message us on WhatsApp</a></p>
     <p id="px-sub-status" class="px-foot" style="margin-top:.75rem;"></p>
     <button id="px-activar" class="px-cta" style="display:none;border:none;cursor:pointer;" onclick="pxSignIn()"><span class="fw-lang-es">Entrar con GitHub para activar mi Pro</span><span class="fw-lang-en">Sign in with GitHub to activate Pro</span></button>
   </div>
@@ -105,9 +110,35 @@ h1{font-size:1.75rem;font-weight:700;margin-bottom:.5rem;}
   </div>
   <a class="px-cta fw-lang-es" href="/">Volver a la biblioteca de prompts</a>
   <a class="px-cta fw-lang-en" href="/">Back to the prompt library</a>
-  <p class="px-foot fw-lang-es">¿Dudas o feedback? Escríbenos a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>.</p>
-  <p class="px-foot fw-lang-en">Questions or feedback? Email us at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a>.</p>
+  <p class="px-foot fw-lang-es">¿Dudas o feedback? Escríbenos a <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> o por <a class="wa-link" href="https://wa.me/525665096190?text=Hola%2C%20tengo%20una%20duda%20sobre%20AI-SDLC%20Pro%2C%20la%20biblioteca%20de%20prompts" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing_footer'});">WhatsApp al +52 56 6509 6190</a>.</p>
+  <p class="px-foot fw-lang-en">Questions or feedback? Email us at <a href="mailto:soporte@lionsystems.com.mx">soporte@lionsystems.com.mx</a> or message us on <a class="wa-link" href="https://wa.me/525665096190?text=Hi%2C%20I%20have%20a%20question%20about%20AI-SDLC%20Pro%2C%20the%20prompt%20library" target="_blank" rel="noopener" onclick="if(typeof gtag==='function')gtag('event','whatsapp_click',{utm_product:'ai-sdlc-pro',utm_plan:'pro',source:'pricing_footer'});">WhatsApp at +52 56 6509 6190</a>.</p>
 </main>
+<script>(function(){
+var K="ls_errores",mem=0;
+function cupo(){var n=mem;try{n=Math.max(n,+sessionStorage.getItem(K)||0);}catch(e){}
+if(n>=20)return false;mem=n+1;try{sessionStorage.setItem(K,String(mem));}catch(e){}return true;}
+function limpio(m){return String(m).slice(0,1000)
+.replace(/"[^"]*"?|\u201c[^\u201d]*\u201d?|\u00ab[^\u00bb]*\u00bb?|`[^`]*`?/g,"[texto]")
+.replace(/'([^']*)'/g,function(t,x){return /^[A-Za-z_$][\w$]{0,29}$/.test(x)?t:"[texto]";})
+.replace(/\b[a-z][a-z0-9+.-]*:\/\/\S+/gi,"[url]").replace(/\S+@\S+/g,"[correo]")
+.replace(/\b(bearer|basic)\s+\S+/gi,"$1 [oculto]").replace(/([\w.-]+)\s*=\s*[^\s;&,]+/g,"$1=[oculto]")
+.replace(/[\w.~+\/-]{25,}/g,"[oculto]").replace(/\d{5,}/g,"[num]").slice(0,160);}
+function pagina(){var p=location.pathname;
+if(/^\/app(\/|$)/.test(p)||location.hash.indexOf("#app")===0)return "/app";
+return p.replace(/index\.html$/,"")||"/";}
+function enviar(err,tipo,url,linea){try{
+var esError=err instanceof Error||(typeof DOMException!=="undefined"&&err instanceof DOMException);
+if(!url&&esError){var s=/((?:https?|[a-z-]*extension):\/\/[^\s()]+?):(\d+):\d+/.exec(err.stack||"");if(s){url=s[1];linea=+s[2];}}
+var f="";if(url){var u=new URL(url,location.href);if(!/^https?:$/.test(u.protocol))return;
+f=u.origin===location.origin?u.pathname:u.origin;}
+if(!cupo())return;
+var b=JSON.stringify({p:pagina(),m:esError?limpio(err.name+": "+err.message):tipo+" sin objeto Error",f:f,l:linea||0});
+if(navigator.sendBeacon&&navigator.sendBeacon("/api/errores",new Blob([b],{type:"application/json"})))return;
+fetch("/api/errores",{method:"POST",headers:{"Content-Type":"application/json"},body:b,keepalive:true}).catch(function(){});
+}catch(e){}}
+window.addEventListener("error",function(e){if(!e.filename&&!e.error)return;enviar(e.error,"error",e.filename,e.lineno);});
+window.addEventListener("unhandledrejection",function(e){enviar(e.reason,"promesa rechazada","",0);});
+})();</script>
 <script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-C5JKYNZ62F"></script>
 <script>

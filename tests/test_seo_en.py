@@ -105,3 +105,13 @@ def test_deploy_ships_en_page():
     wf = _read(".github/workflows/deploy.yml")
     assert "cp en/index.html dist/en/index.html" in wf
     assert "${D}/en/index.html" in wf
+
+
+def test_titulo_es_promete_lo_gratis_que_la_pagina_cumple():
+    """30-nov: /app tenía 331 impresiones con CTR 0,9 %. El título dice «gratis»
+    porque copiar los prompts es gratis y sin registro (lo dice precios.html)."""
+    import i18n_strings
+
+    es = i18n_strings.LANDING_STRINGS["es"]
+    assert "gratis" in es["page_title"] and "gratis y sin registro" in es["meta_description"]
+    assert "gratis y sin registro" in _read("precios.html") or "sin necesidad de crear cuenta" in _read("precios.html")
