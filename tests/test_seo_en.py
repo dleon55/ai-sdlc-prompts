@@ -1,6 +1,7 @@
 """Issue #201: la mitad inglesa del catálogo necesita una URL indexable."""
 from pathlib import Path
 import html as html_lib
+import json
 import re
 import xml.etree.ElementTree as ET
 
@@ -14,6 +15,25 @@ def _read(rel):
 
 def _alternates(html):
     return dict(re.findall(r'<link rel="alternate" hreflang="([^"]+)" href="([^"]+)">', html))
+
+
+def _prompts_publicados(rel):
+    """Ids de prompts que trae la página: metadatos y tarjetas."""
+    html = _read(rel)
+    inicio = re.search(r"PROMPT_INFO\s*=\s*", html).end()
+    return set(json.JSONDecoder().raw_decode(html, inicio)[0]), html.count('class="section-group"')
+
+
+def test_las_dos_portadas_traen_el_catalogo_completo():
+    """Una prueba con catálogo de juguete pisó en/index.html y casi se publica
+    la portada en inglés con un solo prompt: los demás casos pasaban igual."""
+    catalogo = {p["id"] for p in json.loads(_read("prompts-index.json"))["prompts"]}
+    assert len(catalogo) > 100
+    ids_es, secciones_es = _prompts_publicados("index.html")
+    ids_en, secciones_en = _prompts_publicados("en/index.html")
+    assert ids_es == catalogo
+    assert ids_en == catalogo
+    assert secciones_en == secciones_es > 1
 
 
 def test_en_page_exists_with_english_head():
