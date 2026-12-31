@@ -69,6 +69,7 @@ def test_build_writes_html_and_skips_unknown_section_prefix(tmp_path, monkeypatc
     out_file = tmp_path / "out.html"
     monkeypatch.setattr(build, "PROMPTS_DIR", tmp_path)
     monkeypatch.setattr(build, "OUTPUT_FILE", out_file)
+    monkeypatch.setattr(build, "INDEX_EN_OUTPUT_FILE", tmp_path / "en" / "index.html")
     monkeypatch.setattr(build, "INDEX_OUTPUT_FILE", tmp_path / "out-index.json")
     # El texto de los prompts ahora se escribe aparte (issue #202). Sin
     # redirigirlo, este build de juguete pisaba los prompts-text.*.json
@@ -117,6 +118,7 @@ def test_build_excludes_deprecated_prompts_same_as_count_prompts(tmp_path, monke
     out_file = tmp_path / "out.html"
     monkeypatch.setattr(build, "PROMPTS_DIR", tmp_path)
     monkeypatch.setattr(build, "OUTPUT_FILE", out_file)
+    monkeypatch.setattr(build, "INDEX_EN_OUTPUT_FILE", tmp_path / "en" / "index.html")
     monkeypatch.setattr(build, "INDEX_OUTPUT_FILE", tmp_path / "out-index.json")
     # El texto de los prompts ahora se escribe aparte (issue #202). Sin
     # redirigirlo, este build de juguete pisaba los prompts-text.*.json

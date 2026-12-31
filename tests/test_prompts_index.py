@@ -37,6 +37,7 @@ def test_index_file_generated_by_build(tmp_path, monkeypatch):
     out_html = tmp_path / "out.html"
     out_index = tmp_path / "out-index.json"
     monkeypatch.setattr(build, "OUTPUT_FILE", out_html)
+    monkeypatch.setattr(build, "INDEX_EN_OUTPUT_FILE", tmp_path / "en" / "index.html")
     monkeypatch.setattr(build, "INDEX_OUTPUT_FILE", out_index)
 
     build.build()
@@ -51,6 +52,7 @@ def test_all_prompts_have_contract_in_index(tmp_path, monkeypatch):
     """Todo prompt del índice debe tener contrato editorial completo (issue #60)."""
     out_index = tmp_path / "out-index.json"
     monkeypatch.setattr(build, "OUTPUT_FILE", tmp_path / "out.html")
+    monkeypatch.setattr(build, "INDEX_EN_OUTPUT_FILE", tmp_path / "en" / "index.html")
     monkeypatch.setattr(build, "INDEX_OUTPUT_FILE", out_index)
     build.build()
 
@@ -69,6 +71,7 @@ def test_all_prompts_have_contract_in_index(tmp_path, monkeypatch):
 def test_entry_structure_has_required_shape(tmp_path, monkeypatch):
     out_index = tmp_path / "out-index.json"
     monkeypatch.setattr(build, "OUTPUT_FILE", tmp_path / "out.html")
+    monkeypatch.setattr(build, "INDEX_EN_OUTPUT_FILE", tmp_path / "en" / "index.html")
     monkeypatch.setattr(build, "INDEX_OUTPUT_FILE", out_index)
     build.build()
 
@@ -159,6 +162,7 @@ def test_contract_table_never_leaks_into_executable_prompt():
 def test_index_is_deterministic_across_runs(tmp_path, monkeypatch):
     out_index = tmp_path / "out-index.json"
     monkeypatch.setattr(build, "OUTPUT_FILE", tmp_path / "out.html")
+    monkeypatch.setattr(build, "INDEX_EN_OUTPUT_FILE", tmp_path / "en" / "index.html")
     monkeypatch.setattr(build, "INDEX_OUTPUT_FILE", out_index)
 
     build.build()
