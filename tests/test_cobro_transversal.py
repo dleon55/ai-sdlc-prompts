@@ -67,7 +67,7 @@ def test_legal_entity_is_the_single_source_of_identity():
     assert e["actualizado"] == "14 de noviembre de 2026"
     assert e["actualizado_privacidad"] == "28 de diciembre de 2026"
     nombres = [x["nombre"] for x in e["encargados"]]
-    for encargado in ("Paddle", "GitHub", "Google Analytics", "Google Cloud"):
+    for encargado in ("Paddle", "GitHub", "Google Analytics", "Google Cloud", "Cloudflare"):
         assert encargado in nombres
     # La cuenta y la suscripción viven en el servidor propio: ya no hay un
     # proveedor de backend externo que declarar.

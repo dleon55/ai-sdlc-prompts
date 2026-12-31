@@ -6591,6 +6591,11 @@ LEGAL_ENTITY = {
                "el estado de tu suscripción, en un servidor ubicado en México.",
          "en": "hosting of the site, the server and the database holding your account and "
                "subscription status, on a server located in Mexico."},
+        {"nombre": "Cloudflare",
+         "es": "red por la que pasa el tráfico del sitio antes de llegar a nuestro servidor; "
+               "para eso procesa tu dirección IP.",
+         "en": "network that site traffic goes through before reaching our server; it processes "
+               "your IP address to do so."},
     ),
     # Se actualiza a mano cuando cambie el contenido legal, no en cada
     # build: una fecha que se mueve sola no significa nada para nadie.
@@ -7260,8 +7265,8 @@ def build_privacidad_page():
     """Aviso de privacidad. Redactado para la LFPDPPP mexicana de 2025 (derechos
     ARCO explícitos) porque LionSystems opera desde México, y listando a
     los encargados reales que se pueden verificar en el código: Paddle
-    (pagos), GitHub (identidad), Google Analytics y Google Cloud (servidor y
-    base de datos propios)."""
+    (pagos), GitHub (identidad), Google Analytics, Google Cloud (servidor y
+    base de datos propios) y Cloudflare (red por la que pasa el tráfico)."""
     mail = LEGAL_CONTACT_EMAIL
     mail_priv = LEGAL_PRIVACY_EMAIL
     _dom_es, _dom_en = _domicilio_html()
@@ -7307,12 +7312,19 @@ def build_privacidad_page():
             [('ul',
               ['<strong>Si no creas cuenta:</strong> tus proyectos, variables y progreso se guardan '
                'únicamente en el almacenamiento local de tu navegador y no nos los envías; solo '
-               'recibimos métricas de uso agregadas y anónimas. No te identificamos.',
+               'recibimos métricas de uso agregadas y anónimas, y los registros del servidor que se '
+               'describen abajo. No te identificamos.',
                '<strong>Al iniciar sesión con GitHub:</strong> tu identificador de usuario y tu correo '
                'electrónico, que GitHub nos comparte al autorizar. No obtenemos tu contraseña de GitHub ni '
                'accedemos a tus repositorios.',
                '<strong>Uso del producto:</strong> qué prompts copias y cuándo, para saber qué contenido '
                'es útil y priorizar el que sigue.',
+               '<strong>Registros del servidor:</strong> en cada visita, tu dirección IP, la fecha y hora, '
+               'la dirección que pediste, la página desde la que llegaste y el tipo de navegador. Los '
+               'usamos para proteger el sitio contra abusos, corregir fallas y contar visitas. El registro '
+               'de visitas se borra alrededor de 9 días después. El de fallas del servidor y solicitudes '
+               'rechazadas por exceso puede durar más: se borra conforme lo reemplazan registros más '
+               'recientes.',
                '<strong>Fallas de la página:</strong> si algo falla en tu navegador en la portada, la '
                'aplicación o precios, recibimos la página, el mensaje técnico del error, el archivo y la '
                'línea, y la familia y versión de tu navegador. Lo guardamos como conteo por día hasta 90 '
@@ -7329,12 +7341,18 @@ def build_privacidad_page():
                '<code>AI_SDLC_MCP_TELEMETRY=0</code> o <code>DO_NOT_TRACK=1</code>.'],
               ['<strong>If you do not create an account:</strong> your projects, variables and progress are '
                'stored only in your browser’s local storage and are not sent to us; we only receive '
-               'aggregated, anonymous usage metrics. We do not identify you.',
+               'aggregated, anonymous usage metrics and the server logs described below. We do not '
+               'identify you.',
                '<strong>When you sign in with GitHub:</strong> your user identifier and email address, '
                'which GitHub shares with us upon authorisation. We do not receive your GitHub password and '
                'do not access your repositories.',
                '<strong>Product usage:</strong> which prompts you copy and when, so we know which content '
                'is useful and what to prioritise next.',
+               '<strong>Server logs:</strong> on each visit, your IP address, the date and time, the '
+               'address you requested, the page you came from and your browser type. We use them to protect '
+               'the site against abuse, fix failures and count visits. The visit log is deleted after about 9 '
+               'days. The log of server failures and requests rejected for exceeding limits may be kept '
+               'longer: it is deleted as newer records replace it.',
                '<strong>Page failures:</strong> if something fails in your browser on the home page, the '
                'app or pricing, we receive the page, the technical error message, the file and line, and '
                'your browser’s family and version. We keep it as a daily count for up to 90 days, without '

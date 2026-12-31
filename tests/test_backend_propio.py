@@ -3,6 +3,7 @@
 Login con GitHub, sesión, prueba, proyectos, estadísticas y el webhook de
 Paddle viven en backend/, publicado por nginx en /api/ del mismo dominio.
 """
+import ipaddress
 import re
 import subprocess
 from pathlib import Path
@@ -114,3 +115,26 @@ def test_errores_del_navegador_sin_ip_en_logs():
     assert "X-Forwarded-For" not in cuerpo and "X-Real-IP" not in cuerpo
     assert "limit_req zone=ai_sdlc_errores " in cuerpo
     assert "zone=ai_sdlc_errores:" in NGINX
+
+
+def test_nginx_usa_la_ip_real_detras_de_cloudflare():
+    """El dominio pasa por Cloudflare: sin real_ip, los límites por IP cuentan
+    la IP del borde y visitantes distintos comparten el mismo cupo."""
+    servidor = NGINX[NGINX.index("\nserver {"):NGINX.index("location / {")]
+    assert re.findall(r"^\s*real_ip_header (\S+);", servidor, re.M) == ["CF-Connecting-IP"]
+    rangos = [ipaddress.ip_network(r) for r in re.findall(r"^\s*set_real_ip_from (\S+);", servidor, re.M)]
+    assert {r.version for r in rangos} == {4, 6}
+    # Un rango amplio dejaría que cualquiera falsificara su IP con la cabecera.
+    for r in rangos:
+        assert r.prefixlen >= (12 if r.version == 4 else 29), r
+        assert not r.is_private, r
+
+
+def test_el_aviso_de_privacidad_declara_la_ip_de_los_registros():
+    html = (RAIZ / "privacidad.html").read_text(encoding="utf-8")
+    for texto in ("Registros del servidor:", "Server logs:", "Cloudflare"):
+        assert texto in html, texto
+    # logrotate no rota un prompts.error.log vacío (notifempty): los 9 días
+    # solo se cumplen en el registro de visitas.
+    assert "El registro de visitas se borra alrededor de 9 días después." in html
+    assert "solicitudes rechazadas por exceso puede durar más" in html
