@@ -8,6 +8,16 @@ Este proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+- **Correo antes de cada renovación (2026-12-24)**: el backend avisa al menos 5 días naturales antes, con monto, fecha y cómo cancelar, en español e inglés. Lee la suscripción en Paddle antes de enviar (no avisa a quien canceló), envía una sola vez por fecha de renovación, avisa si la fecha o el importe cambian o regresan, y reintenta si falla. La misma alerta al operador sale como máximo una vez al día. Tabla nueva `avisos_renovacion` (`npm run migrate`) y variables `PADDLE_API_KEY`, `RESEND_API_KEY` y `EMAIL_FROM`. **Hay que desplegar el backend antes de publicar las páginas** (`docs/paddle-integration.md` §9).
+
+### Changed
+- **Límite de responsabilidad en los términos (2026-12-25)**: no aplica si hubo dolo, mala fe o negligencia grave, ni en lo que la ley no permita limitar. En español e inglés.
+- **Reembolso por fallas del servicio (2026-12-25)**: si el servicio, o una parte importante, no funciona por causa nuestra más de un día hábil desde que se reporta, le pedimos a Paddle en un máximo de 5 días hábiles la parte proporcional de todos los días afectados. Términos y reembolsos, en español e inglés (`FALLA_SERVICIO_ES/EN`).
+
+### Fixed
+- **Precio, renovación y cancelación en las páginas (2026-12-24)**: decían que el precio era «antes de impuestos», pero en México Paddle cobra 9 y 90 USD con el IVA incluido (verificado con `Paddle.PricePreview`). Precios, equipos, términos y reembolsos dicen ahora lo que se cobra. Un solo texto (`AVISO_RENOVACION_ES/EN`) explica el aviso previo y que quien cancela, sin penalización, conserva el plan hasta el final del periodo pagado. Privacidad declara a Resend y el aviso de renovación. Fecha de las páginas legales: 24 de diciembre de 2026. No cambian los precios. Términos y privacidad publican el domicilio (`LEGAL_ENTITY["domicilio"]`), y la política de reembolsos promete pedirle el reembolso a Paddle en un máximo de 5 días hábiles.
+
 ### Removed
 - **Servidor MCP retirado de este repositorio (2026-11-20)**: el código, su historial y la publicación (npm `ai-sdlc-prompts-mcp` y registro MCP, workflow `publish.yml` con tag `v*`) viven en [dleon55/ai-sdlc-mcp](https://github.com/dleon55/ai-sdlc-mcp) desde la 1.0.3. Se eliminan `mcp-server/`, `.github/workflows/publish-mcp.yml` y el job `mcp-server-test` de `deploy.yml`. `build.py` ya no escribe `mcp-server/data/prompts-full.json`: el export se genera con `scripts/exportar-datos-mcp.sh <ruta>` para copiarlo vía PR al repo nuevo (`docs/publicar-mcp.md`). Las pruebas de paridad del contrato y de licencia del paquete se corren ahora contra el paquete publicado en npm (`tests/conftest.py`). La portada enlaza también al repo nuevo. LICENSE §2 remite a ese repositorio.
 

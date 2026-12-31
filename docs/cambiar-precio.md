@@ -66,9 +66,19 @@ cambia lo que se cobra por accidente.
    PADDLE_PRICE_AMOUNT_USD=9 PADDLE_PRICE_AMOUNT_ANNUAL_USD=90 scripts/verificar-precio-publicado.sh
    ```
 
-Las tres páginas dicen también que el precio es **antes de impuestos**:
-Paddle aplica el IVA del país del comprador y emite el recibo; no se emite
-CFDI. Ese texto vive una sola vez en `build.py` (`NOTA_IMPUESTOS_ES/EN`).
+Las tres páginas dicen también que **en México el precio publicado es el
+total, con IVA incluido**, y que en otros países Paddle incluye o suma el
+impuesto; Paddle emite el recibo y no se emite CFDI. Ese texto vive una sola
+vez en `build.py` (`NOTA_IMPUESTOS_ES/EN`) y depende del `tax_mode` de los
+price ids. **Al cambiar un precio o su `tax_mode`, vuelve a comprobarlo**: en
+la consola del navegador, con `precios.html` publicado abierto,
+
+```js
+await Paddle.PricePreview({ items: [{ priceId: "pri_…", quantity: 1 }], address: { countryCode: "MX" } })
+```
+
+`details.totals.total` debe ser igual al precio publicado (comprobado el
+2026-12-24: 900 y 9000 centavos de USD, con 124 y 1241 de IVA dentro).
 
 ## Sin precio tachado
 
