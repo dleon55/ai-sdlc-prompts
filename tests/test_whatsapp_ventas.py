@@ -19,6 +19,8 @@ PLAN_ES = "Hola, tengo una duda sobre el plan Pro de AI-SDLC"
 PLAN_EN = "Hi, I have a question about the AI-SDLC Pro plan"
 EQUIPO_ES = "Hola, tengo una duda sobre AI-SDLC Pro para mi equipo"
 EQUIPO_EN = "Hi, I have a question about AI-SDLC Pro for my team"
+SERVICIO_ES = "Hola, me interesa que instalen AI-SDLC en mi equipo (servicio de 2 semanas)"
+SERVICIO_EN = "Hi, I am interested in having AI-SDLC set up for my team (2-week service)"
 GENERAL_ES = "Hola, tengo una duda sobre AI-SDLC Pro, la biblioteca de prompts"
 GENERAL_EN = "Hi, I have a question about AI-SDLC Pro, the prompt library"
 
@@ -26,7 +28,7 @@ ESPERADOS = {
     "index.html": [GENERAL_ES],
     "en/index.html": [GENERAL_EN],
     "precios.html": [PLAN_ES, PLAN_EN, GENERAL_ES, GENERAL_EN],
-    "equipos.html": [EQUIPO_ES, EQUIPO_EN, EQUIPO_ES, EQUIPO_EN],
+    "equipos.html": [SERVICIO_ES, SERVICIO_EN, EQUIPO_ES, EQUIPO_EN, EQUIPO_ES, EQUIPO_EN],
     **{p: [GENERAL_ES, GENERAL_EN] for p in LEGALES},
 }
 
