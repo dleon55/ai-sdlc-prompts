@@ -6008,6 +6008,25 @@ _INDEX_KEYWORDS = {
 _INDEX_OG_LOCALE = {"es": ("es_MX", "en_US"), "en": ("en_US", "es_MX")}
 
 
+def tarjeta_social(url, titulo, desc):
+    """Vista previa al compartir una pagina suelta (Facebook, WhatsApp,
+    LinkedIn). Sin esto el enlace sale sin imagen ni descripcion. En espanol:
+    quien arma la tarjeta no ejecuta el script que elige el idioma."""
+    return (
+        '<meta property="og:type" content="website">\n'
+        f'<meta property="og:url" content="{url}">\n'
+        '<meta property="og:site_name" content="AI-SDLC Pro">\n'
+        '<meta property="og:locale" content="es_MX">\n'
+        f'<meta property="og:title" content="{titulo}">\n'
+        f'<meta property="og:description" content="{desc}">\n'
+        f'<meta property="og:image" content="{SITE_URL}/og-image.png">\n'
+        '<meta name="twitter:card" content="summary_large_image">\n'
+        f'<meta name="twitter:title" content="{titulo}">\n'
+        f'<meta name="twitter:description" content="{desc}">\n'
+        f'<meta name="twitter:image" content="{SITE_URL}/og-image.png">\n'
+    )
+
+
 def index_seo_head(lang):
     """<title>, metadatos sociales, canonical y hreflang de la portada en `lang`."""
     ls = i18n_strings.LANDING_STRINGS[lang]
@@ -6146,6 +6165,9 @@ def build_precios_page():
         f'<meta name="description" content="AI-SDLC Pro: copia los {TOTAL_PROMPTS} prompts gratis siempre. Gestiona más de un proyecto, personaliza prompts y guarda resultados de IA con 1 semana de prueba Pro o el plan de {_precio} USD al mes.">\n'
         '<meta name="robots" content="index,follow">\n'
         '<meta name="theme-color" content="#0f172a">\n'
+        + tarjeta_social(
+            SITE_URL + "/precios.html", "Precios de AI-SDLC Pro",
+            f"Copiar los {TOTAL_PROMPTS} prompts es gratis. Pro cuesta {_precio} USD al mes, con 1 semana de prueba sin tarjeta.") +
         '<link rel="canonical" href="https://prompts.lionsystems.com.mx/precios.html">\n'
         + _precio_meta_tag(_precio) + _precio_anual_meta_tag(_anual) +
         '<link rel="alternate" hreflang="es" href="https://prompts.lionsystems.com.mx/precios.html">\n'
@@ -6713,7 +6735,7 @@ LEGAL_OUTPUT_FILES = {
 }
 
 
-def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actualizado=True, whatsapp_tema="general", script_medicion=""):
+def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actualizado=True, whatsapp_tema="general", script_medicion="", social=None):
     # actualizado: True = fecha general de LEGAL_ENTITY; (es, en) = fecha
     # propia del documento; False = sin fecha.
     fecha_es, fecha_en = actualizado if isinstance(actualizado, tuple) else (LEGAL_LAST_UPDATED_ES, LEGAL_LAST_UPDATED_EN)
@@ -6747,6 +6769,7 @@ def _legal_shell(slug, title_es, title_en, desc, h1_es, h1_en, body_html, actual
         '<meta name="description" content="' + desc + '">\n'
         '<meta name="robots" content="index,follow">\n'
         '<meta name="theme-color" content="#0f172a">\n'
+        + (tarjeta_social(url, *social) if social else "") +
         '<link rel="canonical" href="' + url + '">\n'
         + precio_meta +
         '<link rel="alternate" hreflang="es" href="' + url + '">\n'
@@ -7152,6 +7175,8 @@ def build_equipos_page():
         actualizado=False,
         whatsapp_tema="equipo",
         script_medicion="<script>" + GTAG_STUB_JS + "gtag('event','landing_view',{source:'equipos'});</script>\n",
+        social=("AI-SDLC para equipos: reglas y revisión de los PR hechos con IA",
+                "Revisor de pull requests gratis y de código abierto para GitHub. Y un ejemplo real, medido antes y después."),
     )
 
 

@@ -122,6 +122,15 @@ def test_la_tarjeta_social_se_declara_en_la_portada(campo):
     )
 
 
+@pytest.mark.parametrize("pagina", ["equipos.html", "precios.html"])
+def test_las_paginas_que_se_comparten_llevan_su_tarjeta(pagina):
+    """equipos.html se comparte en grupos y correos: salia sin vista previa."""
+    head = (RAIZ / pagina).read_text(encoding="utf-8").split("</head>")[0]
+    for campo in ("og:title", "og:description", "og:image", "twitter:card"):
+        assert len(re.findall(rf'(?:property|name)="{campo}" content="[^"]+"', head)) == 1, f"{pagina}: {campo}"
+    assert f'property="og:url" content="https://prompts.lionsystems.com.mx/{pagina}"' in head
+
+
 def test_la_tarjeta_social_tiene_la_proporcion_correcta():
     """1200x630. Otras medidas se recortan solas, casi siempre por el texto."""
     png = RAIZ / "og-image.png"

@@ -21,6 +21,7 @@ Este proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 - **Ayuda por WhatsApp para comprar (2026-12-24)**: enlace discreto al WhatsApp de ventas de Lion Systems en la tarjeta del plan Pro de `precios.html`, en el precio por equipo de `equipos.html` y en el pie de la portada, precios, equipos y páginas legales, en español e inglés. Cada enlace abre el chat diciendo de qué producto viene la persona. El número se define solo en `WHATSAPP_VENTAS_NUMERO` (`build.py`). Evento nuevo `whatsapp_click` en la lista cerrada del backend.
 
 ### Fixed
+- **Vista previa al compartir (2026-12-31)**: `equipos.html` y `precios.html` llevan `og:*` y `twitter:*`; antes el enlace salía en Facebook y WhatsApp sin imagen ni descripción.
 - **IP real detrás de Cloudflare (2026-12-28)**: el dominio pasa por Cloudflare, pero nginx tomaba la IP del borde como la del visitante, así que personas distintas compartían los límites de `/api/`, del contador MCP y de errores. `nginx_prompts.conf` recupera la IP con `CF-Connecting-IP`, aceptada solo desde los rangos de Cloudflare. Como el registro general pasa a guardar la IP real (visitas, unos 9 días; errores de nginx, hasta que otros más recientes los reemplazan), el aviso de privacidad declara los registros del servidor y a Cloudflare como encargado. `/api/mcp/ping` y `/api/errores` siguen sin registro.
 
 ### Changed
