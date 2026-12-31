@@ -104,8 +104,9 @@ def test_ninguna_pagina_promete_renovar_la_prueba_cada_semana():
 
 
 def test_precios_avisa_el_paso_por_github_antes_de_pagar():
-    """«Suscribirme» exige entrar con GitHub: la página lo dice antes del clic,
-    en los dos idiomas, y el aviso se oculta junto con los botones a quien ya es Pro."""
+    """La página explica antes del clic cómo se paga (correo en Paddle, luego
+    GitHub para activar), en los dos idiomas, y el aviso se oculta junto con
+    los botones a quien ya es Pro."""
     import re
 
     precios = build.build_precios_page()
@@ -116,3 +117,16 @@ def test_precios_avisa_el_paso_por_github_antes_de_pagar():
     assert "GitHub" in precios[aviso_es:aviso_en] and "Paddle" in precios[aviso_es:aviso_en]
     ocultar = re.search(r'\[([^\]]*)\]\.forEach\(function\(id\)\{', precios)
     assert ocultar and '"px-paso-github"' in ocultar.group(1) and '"px-paso-github-en"' in ocultar.group(1)
+
+
+def test_precios_pago_con_correo_sin_sesion():
+    """Sin sesion ya no se manda a GitHub antes de pagar: se abre Paddle con un
+    token de reclamo, y al volver pagado se pide entrar para activar."""
+    precios = build.build_precios_page()
+    assert "pagas sólo con tu correo" in precios
+    assert 'id="px-activar"' in precios and 'onclick="pxSignIn()"' in precios
+    assert '"/api/checkout/claim"' in precios
+    # El token se marca como pagado solo al volver con checkout=success.
+    assert 'if(vieneDePagar&&pxClaimToken(false)){try{localStorage.setItem(PX_CLAIM_PAID,"1");}' in precios
+    # Respaldo: sin localStorage se sigue pidiendo GitHub primero.
+    assert "if(!_pxUser&&!datos.claim_token){" in precios

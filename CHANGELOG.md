@@ -8,6 +8,9 @@ Este proyecto usa [Versionado Semántico](https://semver.org/lang/es/).
 
 ## [Unreleased]
 
+### Added
+- **Pago con correo, sin entrar antes con GitHub (2026-11-30, aprobado por David)**: sin sesión, «Suscribirme» abre Paddle con un token de reclamo en `customData`; el webhook guarda la suscripción en `pending_subscriptions` (solo el sha256 del token, sin datos personales) y, tras entrar con GitHub, `POST /api/checkout/claim` la liga a la cuenta. Diseño y comparación con Stripe en `docs/pago-con-correo.md`. Pruebas: `backend/test/pagoConCorreo.test.ts` (firma, idempotencia, correo distinto, cuenta existente, doble suscripción, orden de eventos).
+
 ### Removed
 - **Servidor MCP retirado de este repositorio (2026-11-20)**: el código, su historial y la publicación (npm `ai-sdlc-prompts-mcp` y registro MCP, workflow `publish.yml` con tag `v*`) viven en [dleon55/ai-sdlc-mcp](https://github.com/dleon55/ai-sdlc-mcp) desde la 1.0.3. Se eliminan `mcp-server/`, `.github/workflows/publish-mcp.yml` y el job `mcp-server-test` de `deploy.yml`. `build.py` ya no escribe `mcp-server/data/prompts-full.json`: el export se genera con `scripts/exportar-datos-mcp.sh <ruta>` para copiarlo vía PR al repo nuevo (`docs/publicar-mcp.md`). Las pruebas de paridad del contrato y de licencia del paquete se corren ahora contra el paquete publicado en npm (`tests/conftest.py`). La portada enlaza también al repo nuevo. LICENSE §2 remite a ese repositorio.
 
