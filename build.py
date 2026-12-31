@@ -6884,6 +6884,19 @@ SERVICIO_EQUIPO_LANZAMIENTO_ES = "precio de lanzamiento para los primeros 3 clie
 SERVICIO_EQUIPO_LANZAMIENTO_EN = "launch price for the first 3 clients"
 
 
+# Medido el 30-dic-2026 con las reglas de revisor-pr en dleon55/ai-sdlc-mcp.
+# Antes: PR 10, 13, 14, 16, 18, 19 y 20. Con las reglas: PR 23, 24 y 28. Sin
+# Dependabot. En pruebas solo cuentan los PR que cambian codigo.
+EJEMPLO_REPORTE_URL = "https://github.com/dleon55/ai-sdlc-mcp/pulls?q=is%3Apr+is%3Amerged"
+EJEMPLO_REPORTE_FILAS = (
+    ("Cambian código y también pruebas", "Change code and also tests", "3/4", "2/2"),
+    ("Enlazan su issue", "Link their issue", "2/7", "3/3"),
+    ("Declaran sus riesgos", "State their risks", "0/7", "3/3"),
+    ("Declaran la autonomía de la IA", "State the AI's autonomy", "0/7", "3/3"),
+    ("Marcan lo que validaron", "Check off what was validated", "0/7", "3/3"),
+)
+
+
 def _usd_por_personas(mensual, personas):
     """Total mensual de Pro para un equipo, sin decimales si es entero."""
     total = float(mensual) * personas
@@ -6938,6 +6951,23 @@ def build_equipos_page():
                   + ' or by email at ' + contacto + ', with your stack and team size.'),
             ('p', '¿Son más de ' + devs + '? Díganos cuántos y les cotizamos.',
                   'More than ' + devs + '? Tell us how many and we will send a quote.'),
+        ])
+        + _lg_section('Así se ve el resultado', 'What the result looks like', [
+            ('p', 'Lo medimos en <a href="' + EJEMPLO_REPORTE_URL + '" target="_blank" rel="noopener">un repositorio nuestro, '
+                  'público</a>: 7 pull requests antes del revisor y 3 con las reglas. No es un cliente.',
+                  'We measured it in <a href="' + EJEMPLO_REPORTE_URL + '" target="_blank" rel="noopener">one of our own public '
+                  'repositories</a>: 7 pull requests before the check and 3 with the rules. It is not a client.'),
+            ('box', ['Pull requests que cumplen'] + [
+                '<strong>' + es + ':</strong> antes ' + a.replace('/', ' de ') + ', después ' + d.replace('/', ' de ')
+                for es, _, a, d in EJEMPLO_REPORTE_FILAS
+            ], ['Pull requests that comply'] + [
+                '<strong>' + en + ':</strong> before ' + a.replace('/', ' of ') + ', after ' + d.replace('/', ' of ')
+                for _, en, a, d in EJEMPLO_REPORTE_FILAS
+            ]),
+            ('p', 'Son pocos casos y se mide lo que cada PR declara, no la calidad del código. En el servicio, esa parte la '
+                  'cubre nuestra revisión escrita de 10 pull requests.',
+                  'It is a small sample, and it measures what each PR declares, not code quality. In the service, our written '
+                  'review of 10 pull requests covers that part.'),
         ])
         + _lg_section('El problema', 'The problem', [
             ('p', 'Cada desarrollador le pide distinto al agente. El resultado depende de quién escribió el prompt, '

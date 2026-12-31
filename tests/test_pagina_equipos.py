@@ -120,6 +120,15 @@ def test_precio_de_lanzamiento_junto_a_cada_precio():
     assert "Después sube" in equipos and "38,000" not in equipos + precios
 
 
+def test_reporte_de_ejemplo_con_sus_limites():
+    """Cifras de un repo propio: la pagina debe decir que no es un cliente."""
+    html = build.build_equipos_page()
+    assert html.index("Pedir el servicio por WhatsApp") < html.index("Así se ve el resultado") < html.index("El problema")
+    for texto in ("No es un cliente", "It is not a client", "Son pocos casos", "It is a small sample",
+                  "antes 0 de 7, después 3 de 3", "before 0 of 7, after 3 of 3"):
+        assert texto in html, texto
+
+
 def test_equipos_mide_solo_en_el_backend_propio():
     """Visita y clic usan eventos que el backend ya acepta; sin Google."""
     html = build.build_equipos_page()
