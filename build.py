@@ -6291,8 +6291,8 @@ def build_precios_page():
         '  </div>\n'
         '  <div class="px-card">\n'
         '    <h2><span class="fw-lang-es">¿Necesitas implementación empresarial?</span><span class="fw-lang-en">Need enterprise implementation?</span></h2>\n'
-        '    <p class="fw-lang-es"><a href="/equipos.html">Reglas de IA para su equipo en 2 semanas</a>: $' + SERVICIO_EQUIPO_PRECIO_MXN + ' MXN + IVA, hasta ' + str(SERVICIO_EQUIPO_MAX_DEVS) + ' desarrolladores.</p>\n'
-        '    <p class="fw-lang-en"><a href="/equipos.html">AI rules for your team in 2 weeks</a>: MXN $' + SERVICIO_EQUIPO_PRECIO_MXN + ' + VAT, up to ' + str(SERVICIO_EQUIPO_MAX_DEVS) + ' developers.</p>\n'
+        '    <p class="fw-lang-es"><a href="/equipos.html">Reglas de IA para su equipo en 2 semanas</a>: $' + SERVICIO_EQUIPO_PRECIO_MXN + ' MXN + IVA, hasta ' + str(SERVICIO_EQUIPO_MAX_DEVS) + ' desarrolladores (' + SERVICIO_EQUIPO_LANZAMIENTO_ES + ').</p>\n'
+        '    <p class="fw-lang-en"><a href="/equipos.html">AI rules for your team in 2 weeks</a>: MXN $' + SERVICIO_EQUIPO_PRECIO_MXN + ' + VAT, up to ' + str(SERVICIO_EQUIPO_MAX_DEVS) + ' developers (' + SERVICIO_EQUIPO_LANZAMIENTO_EN + ').</p>\n'
         '    <p class="fw-lang-es">Lion Systems ofrece auditoría de arquitectura, implementación y soporte especializado bajo cotización.</p>\n'
         '    <p class="fw-lang-en">Lion Systems provides architecture audits, implementation, and specialized support by quotation.</p>\n'
         '    <a class="px-cta" href="' + lionsystems_audit_cta_url("pricing") + '" target="_blank" rel="noopener" onclick="pxTrack(\'b2b_audit_cta_click\',' + plan_event_params("enterprise", "pricing") + ');"><span class="fw-lang-es">Solicitar auditoría</span><span class="fw-lang-en">Request an audit</span></a>\n'
@@ -6877,6 +6877,11 @@ EQUIPOS_RUTA_PROMPTS = (
 # de 10 desarrolladores lo cotiza el. Es de Lion Systems, no pasa por Paddle.
 SERVICIO_EQUIPO_PRECIO_MXN = "18,000"
 SERVICIO_EQUIPO_MAX_DEVS = 10
+# Precio de lanzamiento (decision de David, 30-dic-2026): vale para los primeros
+# 3 clientes. Al firmar el tercero, subir SERVICIO_EQUIPO_PRECIO_MXN, quitar estos
+# textos y actualizar la respuesta de Leo y el README de ai-sdlc-mcp.
+SERVICIO_EQUIPO_LANZAMIENTO_ES = "precio de lanzamiento para los primeros 3 clientes"
+SERVICIO_EQUIPO_LANZAMIENTO_EN = "launch price for the first 3 clients"
 
 
 def _usd_por_personas(mensual, personas):
@@ -6908,6 +6913,7 @@ def build_equipos_page():
         + _lg_section('Se lo dejamos funcionando en 2 semanas', 'We set it up for you in 2 weeks', [
             ('box', [
                 '$' + SERVICIO_EQUIPO_PRECIO_MXN + ' MXN + IVA, para equipos de hasta ' + devs + ' desarrolladores',
+                '<strong>Es ' + SERVICIO_EQUIPO_LANZAMIENTO_ES + '.</strong> Después sube.',
                 '<strong>Semana 1:</strong> instalamos en uno de sus repositorios las reglas para Copilot, Claude Code o Cursor, '
                 'ajustadas a su stack, y la ruta de 5 prompts. Les dejamos una guía de una página.',
                 '<strong>Semana 2:</strong> revisamos sus primeros 10 pull requests hechos con IA contra esas reglas y les '
@@ -6917,6 +6923,7 @@ def build_equipos_page():
                 '<strong>Sin juntas:</strong> todo por escrito y en sus pull requests.',
             ], [
                 'MXN $' + SERVICIO_EQUIPO_PRECIO_MXN + ' + VAT, for teams of up to ' + devs + ' developers',
+                '<strong>This is a ' + SERVICIO_EQUIPO_LANZAMIENTO_EN + '.</strong> It goes up afterwards.',
                 '<strong>Week 1:</strong> in one of your repositories we set up the rules for Copilot, Claude Code or Cursor, '
                 'tailored to your stack, and the 5-prompt route. You also get a one-page guide.',
                 '<strong>Week 2:</strong> we review your first 10 AI-assisted pull requests against those rules and send you '
@@ -7063,7 +7070,8 @@ def build_equipos_page():
                 'personalización por prompt y resultados de IA guardados. Cada persona entra con GitHub y tiene 1 semana '
                 'de prueba sin tarjeta, renovable una vez. Por ejemplo: 5 personas, ' + _usd_por_personas(mensual, 5)
                 + ' USD al mes; 10 personas, ' + _usd_por_personas(mensual, 10) + ' USD al mes.',
-                '<strong>Servicio de 2 semanas: $' + SERVICIO_EQUIPO_PRECIO_MXN + ' MXN + IVA</strong>, hasta ' + devs + ' desarrolladores. '
+                '<strong>Servicio de 2 semanas: $' + SERVICIO_EQUIPO_PRECIO_MXN + ' MXN + IVA</strong>, hasta ' + devs + ' desarrolladores ('
+                + SERVICIO_EQUIPO_LANZAMIENTO_ES + '). '
                 'Lo presta y lo cobra Lion Systems, aparte de Pro. Otros alcances, bajo cotización.',
             ], [
                 '<strong>Free:</strong> all ' + n + ' prompts, unlimited and without an account, for the whole team. '
@@ -7072,7 +7080,8 @@ def build_equipos_page():
                 'per-prompt personalization and saved AI outputs. Each person signs in with GitHub and gets a 1-week '
                 'trial with no card, renewable once. For example: 5 people, ' + _usd_por_personas(mensual, 5)
                 + ' USD per month; 10 people, ' + _usd_por_personas(mensual, 10) + ' USD per month.',
-                '<strong>2-week service: MXN $' + SERVICIO_EQUIPO_PRECIO_MXN + ' + VAT</strong>, up to ' + devs + ' developers. '
+                '<strong>2-week service: MXN $' + SERVICIO_EQUIPO_PRECIO_MXN + ' + VAT</strong>, up to ' + devs + ' developers ('
+                + SERVICIO_EQUIPO_LANZAMIENTO_EN + '). '
                 'Provided and charged by Lion Systems, separately from Pro. Other scopes, by quotation.',
             ]),
             ('p', 'Sobre el plan Pro: ' + NOTA_IMPUESTOS_ES, 'About the Pro plan: ' + NOTA_IMPUESTOS_EN),

@@ -109,6 +109,17 @@ def test_servicio_con_precio_antes_del_resto_y_en_precios():
     assert "$18,000 MXN + IVA" in precios and "MXN $18,000 + VAT" in precios
 
 
+def test_precio_de_lanzamiento_junto_a_cada_precio():
+    """Quien vea los $18,000 debe ver tambien que es precio de lanzamiento."""
+    equipos, precios = build.build_equipos_page(), build.build_precios_page()
+    for html in (equipos, precios):
+        for precio, nota in (("$18,000 MXN + IVA", build.SERVICIO_EQUIPO_LANZAMIENTO_ES),
+                             ("MXN $18,000 + VAT", build.SERVICIO_EQUIPO_LANZAMIENTO_EN)):
+            partes = html.split(precio)[1:]
+            assert partes and all(nota in p[:220] for p in partes), precio
+    assert "Después sube" in equipos and "38,000" not in equipos + precios
+
+
 def test_equipos_mide_solo_en_el_backend_propio():
     """Visita y clic usan eventos que el backend ya acepta; sin Google."""
     html = build.build_equipos_page()
